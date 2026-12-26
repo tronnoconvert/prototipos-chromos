@@ -74,7 +74,8 @@ const cl=i=>CLI[i];const pnome=c=>c.n.split(' ')[0];
 /* ---------- Agenda ---------- */
 let V=1,_id=1;const AGS=[],DIA={};
 const doDia=(d,b)=>(DIA[d]||[]).filter(a=>!b||a.bar==b);
-const add=a=>{a.id=a.id||'a'+_id++;AGS.push(a);(DIA[a.d]=DIA[a.d]||[]).push(a);V++;return a};
+let PRONTO=0;
+const add=a=>{a.id=a.id||'a'+_id++;if(PRONTO&&!a.tipo&&a.orig=='app'){a.novo=1;a.ord=++PRONTO}AGS.push(a);(DIA[a.d]=DIA[a.d]||[]).push(a);V++;return a};
 const tira=a=>{AGS.splice(AGS.indexOf(a),1);DIA[a.d].splice(DIA[a.d].indexOf(a),1);V++};
 const muda=(a,p)=>{const old={};for(const k in p)old[k]=a[k];if('d'in p&&p.d!=a.d){DIA[a.d].splice(DIA[a.d].indexOf(a),1);(DIA[p.d]=DIA[p.d]||[]).push(a)}Object.assign(a,p);V++;return old};
 const ag=i=>AGS.find(a=>a.id==i);

@@ -4,7 +4,7 @@ const MN={d:0,aberto:false,pin:'',err:0,ate:0,som:true,so:false,n:0};
 const nomeC=n=>{const p=n.split(' ');return p[0]+(p.length>1?' '+p[p.length-1][0]+'.':'')}; /* a tela fica à vista: só primeiro nome e inicial */
 const PIN='1234';
 const mnHost=()=>$('#mn');
-function monitor(){const m=$('#monitor');m.hidden=false;if(!$('#mn'))m.innerHTML=`<div id="mn-lado"><div id="mn-fone"></div></div><div class="mn-tab"><div id="mn"></div></div><div class="mn-demo"><span>Demonstração</span><button data-a="mnSim">${I('send')}Simular um cliente respondendo</button><button data-a="verComo">Ver como</button></div>`;
+function monitor(){const m=$('#monitor');m.hidden=false;MN.dt=0;m.classList.remove('dt');acesa();if(!$('#mn')||$('.dt-demo'))m.innerHTML=`<div id="mn-lado"><div id="mn-fone"></div></div><div class="mn-tab"><div id="mn"></div></div><div class="mn-demo"><span>Demonstração</span><button data-a="mnSim">${I('send')}Simular um cliente respondendo</button><button data-a="verComo">Ver como</button></div>`;
  if(innerWidth>=1240){A.modo='cliente';if(S.eu==null)S.eu=0;$('#mn-fone').append($('#fone'));A.pilha=[{t:'inicio'}];X.ia()}
  m.classList.toggle('so',MN.so||innerWidth<1240);mnDes(1)}
 X.mnTela=()=>{MN.so=!MN.so;$('#monitor').classList.toggle('so',MN.so);mnDes()};
@@ -13,9 +13,12 @@ X.mnTrava=()=>{MN.aberto=false;MN.pin='';mnDes(1)};
 X.mnDia=d=>{MN.d=+d;mnDes(1)};
 X.mnK=k=>{if(Date.now()<MN.ate)return;if(k=='<')MN.pin=MN.pin.slice(0,-1);else if(MN.pin.length<4)MN.pin+=k;MN.msg='';
  if(MN.pin.length==4){if(MN.pin==PIN){MN.aberto=true;MN.err=0;MN.pin='';return mnDes(1)}MN.err++;MN.pin='';MN.msg='Código errado.';if(MN.err>=5){MN.err=0;MN.ate=Date.now()+30000;MN.msg='Muitas tentativas. Espere 30 segundos.';setTimeout(()=>{MN.msg='';mnDes()},30000)}}mnDes()};
-function mnDes(ent){const h=mnHost();if(!h||$('#monitor').hidden)return;
+const mede=h=>{const o={};$$('[data-k]',h).forEach(e=>o[e.dataset.k]=e.getBoundingClientRect());return o};
+/* Quem muda de lugar desliza; quem chega entra de cima */
+const desliza=(h,antes)=>{if(REDUZ)return;$$('[data-k]',h).forEach(e=>{const a=antes[e.dataset.k];if(!a){e.animate([{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'});return}const b=e.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;if(Math.abs(x)+Math.abs(y)>2)e.animate([{transform:`translate(${x}px,${y}px)`,zIndex:5},{transform:'none',zIndex:5}],{duration:560,easing:'cubic-bezier(.2,.75,.2,1)'})})};
+function mnDes(ent){const h=mnHost();if(!h||$('#monitor').hidden)return;if(MN.dt)return dtDes(h,ent);
  if(!MN.aberto){h.innerHTML=`<div class="mn-pin ${ent?'e-fade':''}">${im('logo','Barbearia Chromos','mn-lg')}<h1>Só o Davidson abre</h1><div class="pts ${MN.msg?'treme':''}">${[0,1,2,3].map(i=>`<i class="${i<MN.pin.length?'on':''}"></i>`).join('')}</div><p class="erro" role="alert">${MN.msg||''}</p><div class="tec">${[1,2,3,4,5,6,7,8,9,'',0,'<'].map(k=>k===''?'<span></span>':`<button data-a="mnK:${k}" aria-label="${k=='<'?'Apagar':k}">${k=='<'?I('back'):k}</button>`).join('')}</div><small>No protótipo, o código é 1234. No app real, cada tablet é liberado pela conta do Davidson.</small></div>`;return}
- const antes={};$$('[data-k]',h).forEach(e=>antes[e.dataset.k]=e.getBoundingClientRect());const rol=$$('.mn-li',h).map(e=>e.scrollTop);
+ const antes=mede(h),rol=$$('.mn-li',h).map(e=>e.scrollTop);
  const L=doDia(MN.d).filter(a=>!a.tipo).sort((a,b)=>a.ini-b.ini),g=k=>L.filter(a=>k.includes(pres(a))),sim=g(['sim','chegou']),nao=g(['muda','nao']).sort((a,b)=>(pres(b)=='muda')-(pres(a)=='muda')||a.ini-b.ini),ft=g(['feito','cadeira']),fo=L.filter(a=>a.st=='cancelado'),tot=sim.length+nao.length;
  const dias=[];for(let d=0;dias.length<4;d++)if(aberto(d))dias.push(d);const fech=doDia(MN.d).filter(a=>a.tipo=='bloq').sort((a,b)=>a.ini-b.ini);
  const li=a=>{const c=cl(a.cli),p=pres(a);return`<li data-k="${a.id}" class="${p} ${MN.nova==a.id?'chegou_':''}"><button class="mn-q" data-a="mnConv:${a.id}"><time>${hh(a.ini)}</time>${avC(c)}<span><b>${esc(a.para||nomeC(c.n))}</b><small>${nomes(a.svs)} com ${br(a.bar).c}</small></span></button>${p=='sim'?`<button class="mn-b" data-a="mnCheg:${a.id}">Chegou</button>`:p=='chegou'?tagP(a):`<button class="mn-b o" data-a="mnConf:${a.id}" aria-label="Confirmar ${esc(pnome(c))}">${I('check')}</button>`}</li>`};
@@ -27,9 +30,9 @@ function mnDes(ent){const h=mnHost();if(!h||$('#monitor').hidden)return;
  <section><h2>${I('clock')}Ainda não confirmaram${nao.length?`<button class="mn-b" data-a="mnPerg">Perguntar de novo</button>`:''}</h2><ul class="mn-li">${nao.map(li).join('')||'<li class="vz">Todo mundo respondeu.</li>'}</ul></section>
  <section class="mn-c"><h2>${I('scissors')}Cadeiras agora</h2><ul>${cad}</ul>${fech.length?`<h2>${I('lock')}Horários fechados</h2><ul class="mn-fe">${fech.map(f=>`<li data-k="${f.id}"><span><b>${hh(f.ini)} às ${hh(f.ini+f.dur)}</b><small>${br(f.bar).c}, ${esc(f.txt)}</small></span><button class="mn-b" data-a="libera:${f.id}">Liberar</button></li>`).join('')}</ul>`:''}<h2>${I('msg')}Agora há pouco</h2><ul class="mn-mv">${mov.map(([h_,t,i])=>`<li>${I(i)}<span>${esc(t)}</span><time>${h_}</time></li>`).join('')}</ul></section></div></div><div id="mn-av" role="status" aria-live="polite"></div><div id="mn-j" hidden></div>`;
  $$('.mn-li',h).forEach((e,i)=>e.scrollTop=rol[i]||0);
- if(!ent&&!REDUZ)$$('[data-k]',h).forEach(e=>{const a=antes[e.dataset.k];if(!a){e.animate([{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'});return}const b=e.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;if(Math.abs(x)+Math.abs(y)>2)e.animate([{transform:`translate(${x}px,${y}px)`,zIndex:5},{transform:'none',zIndex:5}],{duration:560,easing:'cubic-bezier(.2,.75,.2,1)'})})}
+ if(!ent)desliza(h,antes)}
 /* Aviso grande quando chega algo: dá para ver de longe */
-function mnChega(t,ic,id){if($('#monitor').hidden||!MN.aberto)return;MN.nova=id;const a=id&&ag(id);if(a&&a.st=='ok'&&a.d!=MN.d&&a.d<=6&&aberto(a.d)&&!$('#mn-j:not([hidden])'))MN.dica=a.d;mnDes();const e=$('#mn-av');clearTimeout(MN.tm);e.innerHTML=`<div>${I(ic)}<b>${esc(t)}</b></div>`;MN.tm=setTimeout(()=>{const x=$('#mn-av');if(x)x.innerHTML='';MN.nova=null},5200);if(MN.som)bipe()}
+function mnChega(t,ic,id){if($('#monitor').hidden||!MN.aberto)return;if(MN.dt)return dtChega(t,ic,id);MN.nova=id;const a=id&&ag(id);if(a&&a.st=='ok'&&a.d!=MN.d&&a.d<=6&&aberto(a.d)&&!$('#mn-j:not([hidden])'))MN.dica=a.d;mnDes();const e=$('#mn-av');clearTimeout(MN.tm);e.innerHTML=`<div>${I(ic)}<b>${esc(t)}</b></div>`;MN.tm=setTimeout(()=>{const x=$('#mn-av');if(x)x.innerHTML='';MN.nova=null},5200);if(MN.som)bipe()}
 function bipe(){try{const c=MN.ac||(MN.ac=new(window.AudioContext||webkitAudioContext)());if(c.state!='running')c.resume();[660,990].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.34)})}catch{}}
 const mnJan=h=>{const j=$('#mn-j');j.hidden=false;j.innerHTML=`<div class="mj-f" data-a="mnJF"></div><div class="mj" role="dialog" aria-modal="true"><button class="mj-x" data-a="mnJF" aria-label="Fechar">${I('x')}</button>${h}</div>`};
 X.mnJF=()=>{const j=$('#mn-j');if(j){j.hidden=true;j.innerHTML=''}};
@@ -54,3 +57,34 @@ X.feOk=()=>{const q=val('fe-b'),d=+val('fe-d'),u=val('fe-u'),t0=u=='dia'?540:+va
 X.libera=i=>{const a=ag(i);if(!a)return;tira(a);pmF();X.mnJF();const t=`Liberou ${diaT(a.d).toLowerCase()} das ${hh(a.ini)} às ${hh(a.ini+a.dur)} de ${br(a.bar).c}`;fez(t,()=>{if(cabe(a.bar,a.d,a.ini,a.dur))add(a);else setTimeout(()=>avisa('Já entrou gente nesse horário'),0)});vagou(a.d,a.bar);eco(`${t}. A assistente voltou a oferecer`,'check')};
 X.tiraBloq=X.libera;
 /* Se o telefone sai do modo monitor, a tela trava ao fechar a aba; no app real também trava por tempo parado */
+
+PRONTO=1; /* daqui em diante, todo horário marcado pelo cliente conta como novo */
+/* ---------- Modo cadeira: o celular do Davidson deitado ----------
+   Abre sozinho quando ele vira o aparelho. Letras grandes, para ler de longe com a tesoura na mão. */
+const DEIT=matchMedia('(orientation:landscape) and (max-height:540px)');
+/* Mantém a tela acesa enquanto o placar está aberto, quando o aparelho permite */
+let _luz=null;const acesa=()=>{navigator.wakeLock?.request('screen').then(l=>{if($('#monitor').hidden)l.release();else _luz=l}).catch(()=>{})},apaga=()=>{_luz?.release().catch(()=>{});_luz=null};
+const VIA=a=>a.via=='zap'?'pelo WhatsApp':a.ia||a.orig=='app'?'pelo app':a.orig=='telefone'?'por telefone':'no balcão';
+(function(){doDia(AMN).filter(a=>a.st=='ok'&&!a.tipo&&a.cli!==0).sort((a,b)=>a.ini-b.ini).slice(1,3).forEach((a,i)=>{a.rec=['13:52','11:08'][i];a.orig='app';if(!i){a.ia=1;a.via='zap'}})})();
+function deitado(){const m=$('#monitor');m.hidden=false;MN.dt=1;MN.aberto=true;MN.d=0;m.className='dt';acesa();
+ m.innerHTML=`<div class="mn-tab"><div id="mn"></div></div><div class="mn-demo dt-demo"><span>Demonstração</span><button data-a="mnSim">${I('check')}Cliente confirma</button><button data-a="dtMarca:app">${I('phone')}Marca pelo app</button><button data-a="dtMarca:zap">${I('msg')}Marca pelo WhatsApp</button><button data-a="modo:dono">${I('refresh')}Voltar em pé</button><button data-a="verComo">Ver como</button></div>`;
+ dtDes($('#mn'),1);if(!REDUZ&&innerWidth>999)$('.mn-tab').animate([{transform:'rotate(-90deg) scale(.72)',opacity:.3},{transform:'none',opacity:1}],{duration:620,easing:'cubic-bezier(.2,.75,.2,1)'})}
+function dtDes(h,ent){const antes=mede(h),rol=$$('.dt-l',h).map(e=>e.scrollTop),av=$('#dt-av')?.innerHTML||'';
+ const L=doDia(MN.d).filter(a=>!a.tipo).sort((a,b)=>a.ini-b.ini),g=k=>L.filter(a=>k.includes(pres(a))),sim=g(['sim','chegou']),nao=g(['muda','nao']).sort((a,b)=>(pres(b)=='muda')-(pres(a)=='muda')||a.ini-b.ini);
+ const rec=AGS.filter(a=>!a.tipo&&vivo(a)&&(a.rec||a.novo)).sort((a,b)=>(b.novo?b.ord||1:0)-(a.novo?a.ord||1:0)||((b.rec||'')>(a.rec||'')?1:-1)).slice(0,8);
+ const li=(a,k)=>{const p=pres(a);return`<li data-k="${k}${a.id}" class="${p} ${MN.nova==a.id?'chegou_':''}"><button data-a="mnConv:${a.id}"><time>${k=='r'&&a.d?`<em>${a.d==1?'amanhã':SE3[wd(a.d)]}</em>`:''}${hh(a.ini)}</time><span><b>${esc(nomeC(cl(a.cli).n))}</b><small>${k=='r'?VIA(a)+', '+br(a.bar).c:p=='muda'?'quer mudar o horário':p=='chegou'?'já chegou':nomes(a.svs)+', '+br(a.bar).c}</small></span></button></li>`};
+ const col=(c,ic,n,t,l,k,v)=>`<section class="${c}"><h2>${I(ic)}<b>${n}</b>${t}</h2><ul class="dt-l">${l.map(a=>li(a,k)).join('')||`<li class="vz">${v}</li>`}</ul></section>`;
+ h.innerHTML=`<div class="dt-w ${ent?'e-fade':''}"><header>${im('marca','Chromos')}<b class="dt-h">${hh(AG)}</b><nav>${[0,AMN].map(d=>`<button data-a="dtDia:${d}" class="${MN.d==d?'on':''}">${diaT(d)}</button>`).join('')}</nav><button class="dt-b dt-so" data-a="dtSim">${I('send')}Simular</button><button class="dt-b" data-a="mnSom" aria-label="${MN.som?'Desligar som':'Ligar som'}"><span class="${MN.som?'':'off_'}">${I('bell')}</span></button><button class="dt-b" data-a="modo:dono" aria-label="Fechar modo cadeira">${I('x')}</button></header>
+ <div class="dt-g">${col('s','check',sim.length,sim.length==1?'confirmou':'confirmaram',sim,'a','Ninguém confirmou ainda')}${col('n','clock',nao.length,nao.length==1?'não confirmou':'não confirmaram',nao,'a','Todo mundo respondeu')}${col('m','cal',rec.length,rec.length==1?'marcou hoje':'marcaram hoje',rec,'r','Nenhum novo hoje')}</div></div><div id="dt-av" role="status" aria-live="assertive">${av}</div><div id="mn-j" hidden></div>`;
+ $$('.dt-l',h).forEach((e,i)=>e.scrollTop=rol[i]||0);if(!ent)desliza(h,antes)}
+X.dtDia=d=>{MN.d=+d;mnDes(1)};
+/* Aviso de tela cheia: nome enorme, some sozinho */
+function dtChega(t,ic,id){const a=id&&ag(id),k=!a?'':a.st=='cancelado'?'x':a.conf=='muda'?'q':a.novo&&!a.visto?'m':'s';MN.nova=id;mnDes();const e=$('#dt-av');clearTimeout(MN.tm);
+ const f={x:'cancelou',q:'quer mudar',m:'marcou',s:a&&a.st=='chegou'?'chegou':'confirmou'}[k];if(a)a.visto=1;
+ e.innerHTML=a?`<button class="dv-${k}" data-a="dtOk">${I(ic)}<span><b>${esc(nomeC(cl(a.cli).n))}</b><strong>${f}</strong><small>${diaT(a.d)} às ${hh(a.ini)}, com ${br(a.bar).c}${k=='m'?', '+VIA(a):''}</small></span></button>`:`<button data-a="dtOk" class="dv-t">${I(ic)}<span><small>${esc(t)}</small></span></button>`;
+ MN.tm=setTimeout(X.dtOk,a?4200:3000);if(MN.som)bipe()}
+X.dtOk=()=>{clearTimeout(MN.tm);const e=$('#dt-av');if(e)e.innerHTML='';MN.nova=null};
+X.dtMarca=via=>{for(let d=MN.d;d<9;d++){const l=livres('any',d,45);if(!l.length)continue;const c=CLI.find(c=>c.id>8&&!c.novoS&&!ficha(c.id).fut.length)||CLI.find(c=>c.id>8&&!c.novoS);if(!c)return;c.novoS=1;const s=l[Math.floor(l.length/2)],p=precoDe(['corte'],d,s.t,c),a=add({cli:c.id,bar:s.bs[0],svs:['corte'],d,ini:s.t,dur:45,valor:p.val,plano:!!p.plano,desc:0,gor:0,prods:[],st:'ok',orig:'app',ia:via=='zap'?1:0,via,conf:1,pag:null,para:null});return eco(`${pnome(c)} marcou ${VIA(a)}: ${quando(a)}`,'cal','agenda',a.id)}};
+let _sm=0;X.dtSim=()=>[()=>X.mnSim(),()=>X.dtMarca('zap'),()=>X.mnSim(),()=>X.dtMarca('app')][_sm++%4]();
+/* Virou o aparelho: só abre no app do dono, já com a conta dele */
+DEIT.addEventListener('change',e=>{if(e.matches&&MOD=='dono')X.modo('deitado');else if(!e.matches&&MOD=='deitado'&&innerWidth<1000)X.modo('dono')});
