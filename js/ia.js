@@ -81,7 +81,7 @@ function iaMudaHora(c,a,h,per){const e=c.e,L=livres(a.bar,e.d,a.dur,a.id).filter
 function iaMarca(c){const e=c.e;
  if(!e.svs)return iaDiz(c,'Qual serviço?',SV.filter(s=>s.on).slice(0,5).map(s=>s.n));const du=duracao(e.svs);
  if(!e.bar)return iaDiz(c,`${nomes(e.svs)}, certo. Com quem?`,['Qualquer um',...BR.map(b=>b.c)]);
- if(e.d==null||!livres(e.bar,e.d,du).length){const o=[];for(let d=0;d<17&&o.length<4;d++)if(livres(e.bar,d,du).length)o.push(d);const x=e.d;e.d=null;return iaDiz(c,(x!=null?`${diaT(x)} não tem vaga. `:'')+'Que dia fica bom?',o.map(d=>diaT(d)))}
+ if(e.d==null||!livres(e.bar,e.d,du).length){const o=[];for(let d=0;d<17&&o.length<8;d++)if(livres(e.bar,d,du).length)o.push(d);const x=e.d;e.d=null;return iaDiz(c,(x!=null?`${diaT(x)} não tem vaga. `:'')+'Que dia fica bom?',o.map(d=>diaT(d)))}
  const L=livres(e.bar,e.d,du);if(e.ini==null||!L.some(s=>s.t==e.ini)){const h=e.ini;e.ini=null;const v=vagas(e.bar,e.d,du,e.per);return iaDiz(c,`${h!=null?hh(h)+' não está livre. ':''}${diaT(e.d)} tem estes horários:`,v.map(s=>hh(s.t)))}
  e.k='ok';const p=precoDe(e.svs,e.d,e.ini,eu());iaDiz(c,`${nomes(e.svs)}, ${diaT(e.d).toLowerCase()} às ${hh(e.ini)}, ${e.bar=='any'?'com '+br(escolheBar(e)).c:'com '+br(e.bar).c}. ${p.plano?'Entra no seu plano':'Fica '+brl(p.val)}. Posso confirmar?`,['Confirmar','Outro horário','Deixa pra lá'])}
 function iaFecha(c){pedeCPF(()=>{if(IAC.v===c){IAC[S.eu]=c;delete IAC.v}if(topo().t!='ia')go('ia');const e=c.e,du=duracao(e.svs),b=e.bar=='any'?escolheBar(e):e.bar;

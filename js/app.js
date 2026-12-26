@@ -85,7 +85,7 @@ T.inicio=()=>{const c=eu(),F=c&&ficha(c.id),p=F&&F.fut[0],ul=F&&F.vis[0];let q;
  let rep='';if(ul){const d=duracao(ul.svs);let k=[];for(let x=p&&p.d==0?1:0;x<14&&k.length<3;x++)livres(ul.bar,x,d).filter((s,i,a)=>i==0||i==a.length>>1||i==a.length-1).forEach(s=>k.length<3&&k.push([x,s]));
   rep=`<section class="rep"><header>${I('repeat')}<div><h3>Repetir o último corte</h3><p>${nomes(ul.svs)} com ${br(ul.bar).c}, há ${-ul.d} dias</p></div></header><div class="hrs">${k.map(([x,s])=>`<button class="hr dd" data-a="repetir:${x}:${s.t}"><small>${diaT(x)}</small>${hh(s.t)}</button>`).join('')}</div></section>`}
  const av1=S.avisos[0],pm=PROMO.find(x=>x.on);
- return cabCasa()+`<h1 class="ola">${c?`${esc(pnome(c))}, `:''}${esc(c?S.textos.ola.toLowerCase():S.textos.ola)}</h1>`+stoRow()+q+rep+
+ abreH();return cabCasa()+`<h1 class="ola">${c?`${esc(pnome(c))}, `:''}${esc(c?S.textos.ola.toLowerCase():S.textos.ola)}</h1>`+stoRow()+q+`<div class="tt"><h2>Horários e cadeiras</h2><button data-a="verHor">Ver tudo</button></div>`+semanas(A.H.d,x=>livres('any',x,45).length,'hDia','hSem',0)+rep+
  (av1&&av1.h=='agora'?`<section class="avs">${I('mega')}<div><b>${esc(av1.t)}</b><p>${esc(av1.txt)}</p></div></section>`:'')+
  `<div class="tt"><h2>Barbeiros</h2></div><div class="bars hs">${BR.map(b=>{const n=proximo(b.id,45);return`<button data-a="barbeiro:${b.id}" data-cresce>${im('b'+b.f,b.n)}<div><b>${b.c}</b><span>${b.esp}</span><em>${n?diaT(n.d)+' '+hh(n.t):'Sem vaga'}</em></div></button>`}).join('')}</div>`+
  (pm?`<section class="promo"><div><h2>${esc(pm.t)}</h2><p>${esc(pm.txt)}</p>${bt('verPromo','Ver horários','esc')}</div>${mostr({m:pm.h0,dur:pm.h1-pm.h0,c:'peq esc'})}</section>`:'')+
@@ -104,6 +104,22 @@ T.barb=b=>{const x=br(b),n=proximo(b,45),ps=POSTS.filter(p=>p.bar==b&&!OCULTOS.h
  <div class="tt"><h2>Avaliações</h2></div><ul class="avl">${av_.map(a=>`<li>${avC(cl(a.c))}<div><b>${esc(cl(a.c).n)}</b><span class="est">${I('star').repeat(a.n)}</span><p>${esc(a.t)}</p></div></li>`).join('')||'<li>Ainda sem avaliações.</li>'}</ul>`};
 X.agBar=b=>{iniciaB();A.B.bar=b;go('agendar')};
 
+/* ---------- Semanas: sete dias à vista, sem arrastar ---------- */
+const SEG0=-((wd(0)+6)%7),semDe=d=>Math.floor((d-SEG0)/7),diasSem=w=>Array.from({length:7},(_,i)=>SEG0+w*7+i),curtaD=d=>dt(d).getDate()+' '+ME3[dt(d).getMonth()];
+function semanas(sel,conta,ac,acS,marca=1){const w=semDe(sel),W=[0,1,2];if(w>2)W.push(w);
+ return`<div class="s7"><div class="s7-t">${W.map(k=>{const l=diasSem(k),tem=l.some(d=>d>=0&&aberto(d));return`<button data-a="${acS}:${k}" class="${k==w?'on':''}" ${tem?'':'disabled'} ${k==w?'aria-current="true"':''}><b>${k==0?'Esta semana':k==1?'Próxima':'Seguinte'}</b><small>${curtaD(l[0])} a ${curtaD(l[6])}</small></button>`}).join('')}</div>
+ <div class="s7-d">${diasSem(w).map(d=>{const ab=d>=0&&aberto(d),n=ab?conta(d):0,t=d<0?'passou':!ab?'fecha':!n?'lotado':n<4?'poucos':'livre';return`<button data-a="${ac}:${d}" class="${marca&&d==sel?'on':''} ${t}" ${ab?'':'disabled'} aria-label="${cap(diaL(d))}, ${n?n+' horários livres':t}"><small>${d==0?'hoje':SE3[wd(d)]}</small><b>${dt(d).getDate()}</b><i>${t}</i></button>`}).join('')}</div></div>`}
+/* Horários e cadeiras: qualquer pessoa vê, sem cadastro */
+const lvH=(d,b=A.H.bar)=>livres(b,d,45),abreH=()=>A.H=A.H||{bar:'any',d:[...Array(16).keys()].find(d=>livres('any',d,45).length)??0};
+X.hSem=w=>{abreH();const l=diasSem(+w).filter(d=>d>=0&&aberto(d)),d=l.find(d=>lvH(d).length)??l[0];if(d!=null){A.H.d=d;desenha()}};
+X.hDia=d=>{abreH();A.H.d=+d;A.pilha.at(-1).t=='horarios'?desenha():go('horarios')};
+X.hBar=b=>{A.H.bar=b;desenha()};
+X.verHor=()=>{A.H=null;abreH();go('horarios')};
+T.horarios=()=>{abreH();const{d,bar}=A.H,L=lvH(d),n=x=>lvH(d,x).length;
+ return`<header class="cab"><button class="ib" data-a="volta" aria-label="Voltar">${I('back')}</button><h1>Horários e cadeiras</h1><span class="ib"></span></header>${semanas(d,x=>lvH(x).length,'hDia','hSem')}
+ <div class="cdr hs"><button data-a="hBar:any" class="${bar=='any'?'on':''}"><span class="cdr-t">${I('chair')}</span><b>Todas</b><small>${n('any')} livres</small></button>${BR.map(x=>{const k=n(x.id);return`<button data-a="hBar:${x.id}" class="${bar==x.id?'on':''}">${avB(x.id)}<b>${x.c}</b><small>${jornada(x.id,d)?k?k+(k==1?' livre':' livres'):'lotado':'folga'}</small></button>`}).join('')}</div>
+ <h2 class="h-dia">${cap(diaL(d))}</h2>${L.length?[['Manhã',0,720],['Tarde',720,1080],['Noite',1080,1500]].map(([t,a,z])=>{const l=L.filter(s=>s.t>=a&&s.t<z);return l.length?`<div class="per"><h3>${t}</h3><div class="hrs">${l.map(s=>`<button class="hr cd2" data-a="rapido:${d}:${s.t}:${bar}">${hh(s.t)}<small>${promoDe(d,s.t)?'15% a menos':bar=='any'?s.bs.length+(s.bs.length>1?' cadeiras':' cadeira'):'livre'}</small></button>`).join('')}</div></div>`:''}).join(''):`<div class="vaz">${I('clock')}<h2>${bar=='any'?'Dia lotado':br(bar).c+(jornada(bar,d)?' está sem vaga':' está de folga')}</h2><p>Escolha outro dia${bar=='any'?'':' ou outra cadeira'}.</p></div>`}`};
+
 /* ---------- Agendamento ---------- */
 function iniciaB(p){A.B={svs:[],bar:null,d:null,ini:null,passo:1,para:null,soma:false,...p}}
 X.agendar=()=>{iniciaB();go('agendar',null,'e-sobe',1)};
@@ -119,6 +135,7 @@ X.bServ=i=>{const b=A.B;if(b.soma){X.bSoma(i);return}b.svs=[i];depoisServ()};
 X.bSoma=i=>{const b=A.B,k=b.svs.indexOf(i);if(k<0){if(i=='combo')b.svs=b.svs.filter(x=>x!='corte'&&x!='barba');else if(['corte','barba'].includes(i))b.svs=b.svs.filter(x=>x!='combo');b.svs.push(i);if(b.svs.includes('corte')&&b.svs.includes('barba')){b.svs=b.svs.filter(x=>x!='corte'&&x!='barba');b.svs.push('combo');avisa('Juntos sai mais em conta: virou Corte e barba')}}else b.svs.splice(k,1);b.soma=b.svs.length>0;desenha()};
 X.bCont=depoisServ;
 X.bBar=x=>{const b=A.B;b.bar=x;b.ini=null;b.d=b.d??null;poeDia();b.passo=3;desenha('e-dir')};
+X.bSem=w=>{const l=diasSem(+w).filter(d=>d>=0&&aberto(d)),d=l.find(d=>lvB(d).length)??l[0];if(d!=null)X.bDia(d)};
 X.bDia=d=>{A.B.d=+d;A.B.ini=null;desenha()};
 X.bHora=t=>{const b=A.B;b.ini=+t;desenha();if(b.rem)return remarca();const r=b;setTimeout(()=>{if(A.B===r&&r.passo==3&&r.ini==+t){r.passo=4;desenha('e-dir')}},REDUZ?0:420)};
 X.bVolta=()=>{const b=A.B;if(b.passo>1&&!b.rem){b.passo--;if(b.passo==3)b.ini=null;desenha('e-esq')}else{A.B=null;A.pilha.length>1?volta():X.aba(raiz())}};
@@ -131,7 +148,7 @@ T.agendar=()=>{const b=A.B||(iniciaB(),A.B),du=duracao(b.svs),tit=['','Qual serv
   (b.svs.length?`<div class="rod"><div><b>${brl(tabela(b.svs))}</b><span>${b.svs.length} ${b.svs.length>1?'serviços':'serviço'}, ${durT(du)}</span></div>${bt('bCont','Continuar','pri')}</div>`:'<p class="dica">Toque no serviço para seguir, ou no mais para somar outro.</p>');
  if(b.passo==2){const q=proximo('any',du);h+=`<button class="qq" data-a="bBar:any"><span class="qq-a">${BR.map(x=>avB(x.id)).join('')}</span><div><b>Qualquer um, o mais cedo</b><span>${q?`${diaT(q.d)} às ${hh(q.t)}`:'Sem vaga'}</span></div>${I('next')}</button><div class="lb">${BR.filter(x=>b.svs.every(s=>sv(s).bars.includes(x.id))).map(x=>{const n=proximo(x.id,du);return`<button data-a="bBar:${x.id}">${im('b'+x.f,'')}<div><b>${x.n}</b><span>${x.esp}</span><em>${I('star')}${x.nota.toLocaleString('pt-BR')}</em></div><p>${n?`<b>${hh(n.t)}</b>${diaT(n.d).toLowerCase()}`:'Sem vaga'}</p></button>`}).join('')}</div>`}
  if(b.passo==3){const L=lvB(b.d),gr=[['Manhã',0,720],['Tarde',720,1080],['Noite',1080,1500]];
-  h+=`<div class="dias hs">${Array.from({length:17},(_,d)=>{const ab=aberto(d),n=ab?lvB(d).length:0;return`<button data-a="bDia:${d}" class="${d==b.d?'on':''} ${ab?n?'':'lot':'fec'}" ${d==b.d?'data-foco':''} ${ab?'':'disabled'}><small>${d==0?'hoje':SE3[wd(d)]}</small><b>${dt(d).getDate()}</b><i>${ab?n?'':'lotado':'fecha'}</i></button>`}).join('')}</div>
+  h+=`${semanas(b.d,d=>lvB(d).length,'bDia','bSem')}
   <div class="esco">${mostr({m:b.ini??(L[0]?.t??720),dur:b.ini!=null?du:0,pontos:L.map(s=>s.t)})}<div><b class="dg">${b.ini!=null?hh(b.ini):L.length?L.length:'0'}</b><span>${b.ini!=null?'até '+hh(b.ini+du):L.length==1?'horário livre':'horários livres'}</span><p>${b.bar=='any'?'Qualquer barbeiro':'Com '+br(b.bar).c}<br>${durT(du)} de cadeira</p></div></div>`;
   h+=L.length?gr.map(([n,a,z])=>{const l=L.filter(s=>s.t>=a&&s.t<z);return l.length?`<div class="per"><h3>${n}</h3><div class="hrs">${l.map(s=>`<button class="hr ${b.ini==s.t?'on':''}" data-a="bHora:${s.t}">${hh(s.t)}${promoDe(b.d,s.t)?'<i>-15%</i>':''}</button>`).join('')}</div></div>`:''}).join(''):
    `<div class="vaz">${I('clock')}<h2>${diaT(b.d)} está lotado</h2><p>Se alguém desistir, você recebe um aviso na hora.</p>${esperando(b.d)?`<p class="okp">${I('check')} Você está na lista de espera</p>${bt('sairEspera:'+b.d,'Sair da lista')}`:bt('entraEspera:'+b.d,'Entrar na lista de espera','pri')}</div>`}
@@ -187,7 +204,7 @@ function telaEntrar(){const e=A.entrar;
  <button class="bt pri" type="submit">${c?'Criar minha conta':'Entrar'}</button>${c?'<p class="lgpd">Usamos seus dados para marcar horários, lembrar você e guardar seus cortes. Nada de propaganda sem você pedir.</p>':''}</form></div>`}
 const entRe=()=>{$('#cheia').innerHTML=telaEntrar();foca()};
 X.entModo=m=>{A.entrar.de??=A.entrar.p;A.entrar.p=m;A.entrar.erro='';entRe()};
-X.entVer=()=>{A.entrar=null;fechaCheia()};
+X.entVer=()=>{A.entrar=null;fechaCheia();X.verHor()};
 X.entVolta=()=>{const e=A.entrar;if(e.de=='boas'&&e.p!='boas'){e.p='boas';e.erro='';entRe()}else fechaCheia()};
 X.entEx=()=>{const e=A.entrar;Object.assign(e,e.p=='criar'?{nome:'Bruno Exemplo Silva',cpf:'529.982.247-25',nasc:'22/08/1998',tel:'(00) 90000-1234'}:{cpf:'123.456.789-09',nasc:'14/03/1994'},{erro:''});entRe()};
 const entLe=(k,v)=>{const e=A.entrar;if(!e)return v;const f={cpf:fCPF,nasc:fDat,tel:fTel}[k];return e[k]=f?f(v):v};

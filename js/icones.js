@@ -1,6 +1,6 @@
 'use strict';
 /* Ícones Lucide (licença ISC) */
-const IC={
+const IC={chair:'<path d="M9 3h6v3H9zM8 8h8v7H8zM5 11v4h14v-4M12 15v4M8 21h8"/>',
 "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
 "users": "<path d=\"M18 21a8 8 0 0 0-16 0\" /> <circle cx=\"10\" cy=\"8\" r=\"5\" /> <path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\" />",
 "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />",
