@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Chromos Barbearia protótipo</title>
+<meta name="claude:search" content="Protótipo navegável do aplicativo de uma barbearia chamada Chromos. Um celular no centro mostra o app do cliente (agendamento, comunidade, produtos, perfil) e botões ao lado trocam para barbeiro, dono, painel do dono em tela cheia e monetização. Visual preto, prata e dourado, com a logo da barbearia. Tem uma assistente que conversa com o cliente e um monitor para tablet onde o dono vê quem confirmou. Todos os dados são de exemplo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#111112">
+<link rel="stylesheet" href="css/tema.css?v=2">
+<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="css/painel.css?v=2">
+<link rel="stylesheet" href="css/monitor.css?v=2">
+</head>
+<body>
+<main id="palco">
+  <div id="fundo" aria-hidden="true"></div>
+  <section class="k-esq">
+    <div id="k-logo"></div>
+    <h1>A barbearia inteira na palma da mão.</h1>
+    <p>Protótipo navegável. Pessoas, preços e resultados são dados de exemplo.</p>
+    <p class="k-hora" id="k-hora"></p>
+  </section>
+  <div class="k-topo"><span>Protótipo com dados de exemplo</span><button data-a="verComo">Ver como</button></div>
+  <div id="casa-fone"><div id="fone">
+    <div id="tela" tabindex="-1"></div>
+    <nav id="barra" aria-label="Menu do app"></nav>
+    <div id="cheia" hidden></div>
+    <div id="folha" hidden></div>
+    <div id="aviso" role="status" aria-live="polite"></div>
+  </div></div>
+  <section class="k-dir" aria-label="Ver o app como"><h2>Ver o app como</h2><div id="k-modos"></div><div id="k-eco"></div></section>
+</main>
+<div id="painel" hidden></div>
+<div id="monitor" hidden></div>
+<div id="monet" hidden></div>
+<div id="kmenu" hidden></div>
+<div id="tip" role="tooltip" hidden></div>
+<script src="js/icones.js?v=2"></script>
+<script src="js/dados.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
+<script src="js/historia.js?v=2"></script>
+<script src="js/painel.js?v=2"></script>
+<script src="js/ia.js?v=2"></script>
+<script src="js/monitor.js?v=2"></script>
+<script src="js/palco.js?v=2"></script>
+</body>
+</html>
