@@ -101,3 +101,6 @@ fieldset.ds{display:flex;gap:6px;flex-wrap:wrap}.ds legend{margin-bottom:6px}.ds
 .ev:not(.es_) b{max-width:calc(100% - 13px);overflow:hidden;text-overflow:ellipsis}.ev.cu{padding-top:0!important;padding-bottom:0!important;justify-content:center}.ev.cu span{display:none}
 @media(max-width:1180px){.mes-g span{font-size:12px;letter-spacing:-.02em}.mes-g button{padding-left:6px;padding-right:4px}}@media(max-width:360px){.ag-t .bt{padding:0 8px;font-size:13.5px;gap:6px}}
 @media(max-width:360px){.ag-t>div .bt{padding:0 5px!important;font-size:13px!important;gap:4px!important;letter-spacing:-.01em}.ag-t>div .bt .i{width:14px;height:14px}#p-ct button[data-tip] span{font-size:11px;letter-spacing:-.03em}}
+.io{width:25px;height:25px;flex:none;fill:none;stroke:url(#ouro);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--cv),filter .3s}.io .f{fill:url(#ouro);stroke:none;opacity:.24;transition:opacity .25s}.io .c{fill:url(#ouro);stroke:none}
+.p-me>button:hover .io{transform:scale(1.1) rotate(-4deg)}.p-me .on .io .f{opacity:.6}.p-me>button{min-height:39px}.k4 .io{width:28px;height:28px}
+@media(max-width:360px){.k4 .cd>span{font-size:12.5px;gap:6px;letter-spacing:-.01em}.k4 .io{width:22px;height:22px}.k4 .cd{padding-left:12px;padding-right:10px}}

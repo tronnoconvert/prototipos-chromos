@@ -172,21 +172,37 @@ const soN=s=>String(s).replace(/\D/g,''),fCPF=v=>soN(v).slice(0,11).replace(/(\d
 const okCPF=c=>{if(c.length!=11||/^(\d)\1+$/.test(c))return false;const d=n=>{let s=0;for(let i=0;i<n;i++)s+=c[i]*(n+1-i);s=s*10%11;return s==10?0:s};return d(9)==c[9]&&d(10)==c[10]};
 const masc=c=>c?`***.${c.slice(3,6)}.${c.slice(6,9)}-**`:'não informado';
 const ENT={n:0,ate:0};
-function pedeCPF(faz){if(eu())return faz();$('#aviso').innerHTML='';A.entrar={p:'cpf',cpf:'',nasc:'',nome:'',tel:'',faz};cheia(telaEntrar,'c-ent');foca()}
-const foca=()=>setTimeout(()=>$('#ent-c')?.focus({preventScroll:true}),260);
-function telaEntrar(){const e=A.entrar,q={cpf:['Seu CPF','Sem senha. Você entra com o CPF e a data de nascimento.','000.000.000-00','numeric'],nasc:['Sua data de nascimento','Com ela, abrimos os seus cortes e horários.','dd/mm/aaaa','numeric'],nome:['Primeira vez por aqui','Como você se chama?','Nome completo','text'],tel:['Seu WhatsApp','Último passo. É por ele que a assistente confirma o seu horário.','(00) 00000-0000','numeric']}[e.p];
- return`<div class="ent">${im('corr','')}<header><button class="ib" data-a="entVolta" aria-label="Voltar">${I('back')}</button>${MARCA()}<span class="ib"></span></header><form data-f="entSeg" novalidate><h1>${q[0]}</h1><p>${q[1]}</p><input id="ent-c" aria-label="${q[0]}" inputmode="${q[3]}" autocomplete="off" placeholder="${q[2]}" value="${esc(e[e.p])}" maxlength="${e.p=='nome'?60:16}"><p class="erro" id="ent-e" role="alert">${e.erro||''}</p>
- ${e.p=='cpf'?`<p class="prot">${I('alert')}Protótipo: não digite seu CPF real.</p><div class="dois">${bt('entEx:1','Exemplo: já sou cliente','','type="button"')}${bt('entEx:2','Exemplo: primeira vez','','type="button"')}</div>`:e.p=='nasc'?`<div class="dois">${bt('entEx:3','Usar data de exemplo','','type="button"')}</div>`:''}<button class="bt pri" type="submit">Continuar</button></form></div>`}
+/* Cadastro: nome, CPF, nascimento e WhatsApp. Depois, a entrada é só CPF e nascimento, sem senha. */
+function pedeCPF(faz){if(eu())return faz();$('#aviso').innerHTML='';A.entrar={p:MOD=='nova'||MOD=='entrada'?'criar':'entrar',cpf:'',nasc:'',nome:'',tel:'',faz};cheia(telaEntrar,'c-ent');foca()}
+const foca=()=>{if(innerWidth>=1000)setTimeout(()=>$('.ent input')?.focus({preventScroll:true}),260)};
+const CAMPO={nome:['Nome completo','Como está no documento','text',60],cpf:['CPF','000.000.000-00','numeric',14],nasc:['Data de nascimento','dd/mm/aaaa','numeric',10],tel:['WhatsApp','(00) 00000-0000','numeric',15]};
+const campo=k=>{const[n,ph,m,x]=CAMPO[k];return`<label>${n}<input id="en-${k}" data-en="${k}" inputmode="${m}" autocomplete="off" placeholder="${ph}" maxlength="${x}" value="${esc(A.entrar[k])}" ${k=='nome'?'autocapitalize="words"':''}></label>`};
+function telaEntrar(){const e=A.entrar;
+ if(e.p=='boas'){let t='';for(let i=0;i<60;i++){const g=i%5==0,a=i*6*Math.PI/180,f=z=>(100+z*Math.sin(a)).toFixed(1)+' '+(100-z*Math.cos(a)).toFixed(1);t+=`<path d="M${f(97)}L${f(g?86:92)}" stroke-width="${g?2.4:.9}"/>`}
+  return`<div class="boa">${im('sala','')}<div class="boa-r"><svg viewBox="0 0 200 200" fill="none" stroke="currentColor">${t}<g class="g"><path d="M100 26V4" stroke="#cba75f" stroke-width="3"/></g></svg>${im('logo','Barbearia Chromos')}</div><div class="boa-t"><h1>Sua cadeira está esperando</h1><p>Crie sua conta uma vez. Depois, marcar leva menos de um minuto.</p>${bt('entModo:criar','Criar minha conta','pri')}${bt('entModo:entrar','Já tenho cadastro')}<button class="so" data-a="entVer">Só quero ver os horários</button></div></div>`}
+ const c=e.p=='criar';return`<div class="ent">${im('corr','')}<header><button class="ib" data-a="entVolta" aria-label="Voltar">${I('back')}</button>${MARCA()}<span class="ib"></span></header><form data-f="entSeg" novalidate><h1>${c?'Crie sua conta':'Que bom ver você'}</h1><p class="su2">${c?'Só na primeira vez. Não tem senha.':'Entre com seu CPF e sua data de nascimento.'}</p>
+ <div class="en-a"><button type="button" data-a="entModo:criar" class="${c?'on':''}">Primeira vez</button><button type="button" data-a="entModo:entrar" class="${c?'':'on'}">Já tenho cadastro</button></div>
+ ${c?campo('nome')+campo('cpf')+`<div class="en-2">${campo('nasc')}${campo('tel')}</div>`:campo('cpf')+campo('nasc')}<p class="erro" id="ent-e" role="alert">${e.erro||''}</p>
+ <p class="prot">${I('alert')}<span>Protótipo: não digite seu CPF real.</span><button type="button" class="en-ex" data-a="entEx">Usar exemplo</button></p>
+ <button class="bt pri" type="submit">${c?'Criar minha conta':'Entrar'}</button>${c?'<p class="lgpd">Usamos seus dados para marcar horários, lembrar você e guardar seus cortes. Nada de propaganda sem você pedir.</p>':''}</form></div>`}
 const entRe=()=>{$('#cheia').innerHTML=telaEntrar();foca()};
-X.entVolta=()=>{const e=A.entrar,o={nasc:'cpf',nome:'nasc',tel:'nome'}[e.p];e.erro='';if(o){e.p=o;entRe()}else fechaCheia()};
-X.entEx=n=>{const e=A.entrar;if(n==3){e.nasc=e.cpf.startsWith('123')?'14/03/1994':'22/08/1998'}else e.cpf=n==1?'123.456.789-09':'529.982.247-25';e.erro='';entSeg()};
-function entSeg(){const e=A.entrar,i=$('#ent-c');const er=t=>{e.erro=t;$('#ent-e').textContent=t;i.classList.remove('treme');void i.offsetWidth;i.classList.add('treme')};
- if(e.p=='cpf'){const c=soN(e.cpf);if(c.length<11)return er('Faltam números no CPF.');if(!okCPF(c))return er('Esse CPF não confere. Veja se trocou algum número.');e.erro='';e.p='nasc';return entRe()}
- if(e.p=='nasc'){if(Date.now()<ENT.ate)return er('Muitas tentativas. Espere 30 segundos.');const[a,b,y]=e.nasc.split('/').map(Number),D=new Date(y,b-1,a);if(e.nasc.length<10||D.getDate()!=a||D.getMonth()!=b-1||y<1920||D>new Date())return er('Essa data não existe. Use dia, mês e ano.');const c=CLI.find(c=>c.cpf==soN(e.cpf));
-  if(c){if(c.nasc.join()!=[a,b,y].join()){if(++ENT.n>=5){ENT.n=0;ENT.ate=Date.now()+30000}return er('Os dados não conferem. Veja o CPF e a data.')}ENT.n=0;return entrou(c)}if(dt(0)-D<16*31557600000)e.menor=1;e.erro='';e.p='nome';return entRe()}
- if(e.p=='nome'){if(e.nome.trim().split(/\s+/).length<2)return er('Escreva seu nome completo.');e.erro='';e.p='tel';return entRe()}
- if(soN(e.tel).length<11)return er('Faltam números no WhatsApp.');
- const c={id:CLI.length,n:e.nome.trim().replace(/\s+/g,' '),f:null,tel:e.tel,nasc:e.nasc.split('/').map(Number),cpf:soN(e.cpf),int:25,pref:null,plano:null,nota:'',desde:0,fid:0};CLI.push(c);V++;eco(`Cliente novo pelo app: ${c.n}`,'user','clientes');entrou(c)}
+X.entModo=m=>{A.entrar.de??=A.entrar.p;A.entrar.p=m;A.entrar.erro='';entRe()};
+X.entVer=()=>{A.entrar=null;fechaCheia()};
+X.entVolta=()=>{const e=A.entrar;if(e.de=='boas'&&e.p!='boas'){e.p='boas';e.erro='';entRe()}else fechaCheia()};
+X.entEx=()=>{const e=A.entrar;Object.assign(e,e.p=='criar'?{nome:'Bruno Exemplo Silva',cpf:'529.982.247-25',nasc:'22/08/1998',tel:'(00) 90000-1234'}:{cpf:'123.456.789-09',nasc:'14/03/1994'},{erro:''});entRe()};
+const entLe=(k,v)=>{const e=A.entrar;if(!e)return v;const f={cpf:fCPF,nasc:fDat,tel:fTel}[k];return e[k]=f?f(v):v};
+function entSeg(){const e=A.entrar,er=(k,t)=>{e.erro=t;$('#ent-e').textContent=t;const i=$('#en-'+k);if(!i)return;i.setAttribute('aria-invalid','true');i.classList.remove('treme');void i.offsetWidth;i.classList.add('treme');i.focus()};
+ $$('.ent [aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
+ if(e.p=='criar'&&e.nome.trim().split(/\s+/).filter(x=>x.length>1).length<2)return er('nome','Escreva seu nome completo.');
+ const n=soN(e.cpf);if(n.length<11)return er('cpf','Faltam números no CPF.');if(!okCPF(n))return er('cpf','Esse CPF não confere. Veja se trocou algum número.');
+ const[a,b,y]=e.nasc.split('/').map(Number),D=new Date(y,b-1,a);if(e.nasc.length<10||D.getDate()!=a||D.getMonth()!=b-1||y<1920||D>new Date())return er('nasc','Essa data não existe. Use dia, mês e ano.');
+ if(e.p=='criar'&&soN(e.tel).length<11)return er('tel','Faltam números no WhatsApp.');
+ if(Date.now()<ENT.ate)return er('nasc','Muitas tentativas. Espere 30 segundos.');
+ const c=CLI.find(c=>c.cpf==n);
+ if(c){if(c.nasc.join()!=[a,b,y].join()){if(++ENT.n>=5){ENT.n=0;ENT.ate=Date.now()+30000}return er('nasc','Os dados não conferem. Veja o CPF e a data.')}ENT.n=0;return entrou(c)}
+ if(e.p=='entrar'){e.p='criar';e.erro='Ainda não temos seu cadastro. Complete com nome e WhatsApp.';return entRe()}
+ if(dt(0)-D<16*31557600000)e.menor=1;
+ const N={id:CLI.length,n:e.nome.trim().replace(/\s+/g,' '),f:null,tel:e.tel,nasc:[a,b,y],cpf:n,int:25,pref:null,plano:null,nota:'',desde:0,fid:0};CLI.push(N);V++;eco(`Cliente novo pelo app: ${N.n}`,'user','clientes');entrou(N)}
 function entrou(c){S.eu=c.id;S.dados[c.id]=1;const f=A.entrar.faz,m=A.entrar.menor;A.entrar=null;fechaCheia();avisa(m?'Conta criada. No app real, menor de idade precisa da autorização do responsável.':ficha(c.id).n?`Olá, ${esc(pnome(c))}. Seus cortes já estão no Perfil.`:`Olá, ${esc(pnome(c))}. Sua conta está pronta.`);f();if(typeof palModos=='function')palModos()}
 X.sair=()=>{S.eu=null;S.notif=S.notif;A.pilha=[{t:'inicio'}];fechaTudo();desenha('e-esq');avisa('Você saiu deste aparelho')};
 
@@ -342,7 +358,7 @@ X.prOk=()=>{if(criaProd(val('np-n'),+val('np-p'),+val('np-c'),+val('np-e')))fech
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(_arr){e.preventDefault();return}const[n,...r]=b.dataset.a.split(':');if(X[n])X[n](...r,b,e);else console.error('ação sem função',n)});
 /* X.barbeiro e outros recebem o elemento por último */
 document.addEventListener('submit',e=>{e.preventDefault();const[n,...r]=(e.target.dataset.f||'').split(':');({entSeg,comentar,...(window.PF||{})})[n]?.(...r,e.target)});
-document.addEventListener('input',e=>{const t=e.target;if(t.id=='ent-c'){const p=A.entrar.p,f={cpf:fCPF,nasc:fDat,tel:fTel}[p];if(f)t.value=f(t.value);A.entrar[p]=t.value;$('#ent-e').textContent='';if(p=='cpf'&&soN(t.value).length==11&&!okCPF(soN(t.value)))$('#ent-e').textContent='Esse CPF não confere. Veja se trocou algum número.'}if('ad'in t.dataset)t.parentNode.style.setProperty('--c',t.value+'%')});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.en){t.value=entLe(t.dataset.en,t.value);t.removeAttribute('aria-invalid');$('#ent-e').textContent=t.dataset.en=='cpf'&&soN(t.value).length==11&&!okCPF(soN(t.value))?'Esse CPF não confere. Veja se trocou algum número.':''}if('ad'in t.dataset)t.parentNode.style.setProperty('--c',t.value+'%')});
 /* Foto do aparelho: redesenhada em tamanho menor, o que também apaga a localização */
 function leFoto(f,w,h,ok){if(!f||!/^image\//.test(f.type))return avisa('Escolha um arquivo de imagem');const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const k=Math.max(w/i.width,h/i.height);c.getContext('2d').drawImage(i,(w-i.width*k)/2,(h-i.height*k)/2,i.width*k,i.height*k);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};i.onerror=()=>avisa('Não deu para abrir essa imagem');i.src=u}
 document.addEventListener('change',e=>{const k=e.target.dataset.foto;if(!k)return;const[a,b]=k.split(':');if(a=='np')leFoto(e.target.files[0],800,1000,u=>{npG();A.np[b]=u;npR()});else if(a=='st')leFoto(e.target.files[0],720,1280,u=>stFoto(u))});

@@ -1,9 +1,10 @@
 'use strict';
 /* Apresentação: celular no centro, "Ver o app como" e página de monetização */
-const MODOS=[['nova','user','Primeira visita','Sem CPF ainda, já vê horários'],['cliente','cal','Cliente com horário marcado','Lucas, hoje às '+hh(H0)],['ia','msg','Conversa com a assistente','Confirma e marca sozinha'],['barbeiro','scissors','Barbeiro','Rafa, a própria agenda'],['dono','phone','Davidson no celular','Hoje, agenda e financeiro'],['painel','grid','Painel do Davidson','Agenda, clientes e dinheiro'],['monitor','monitor','Monitor do salão','Para o tablet, só o Davidson'],['monet','coins','Monetização','Como o app dá dinheiro']];
+const MODOS=[['entrada','door','Abrindo o link','Boas-vindas e cadastro'],['nova','user','Primeira visita','Sem CPF ainda, já vê horários'],['cliente','cal','Cliente com horário marcado','Lucas, hoje às '+hh(H0)],['ia','msg','Conversa com a assistente','Confirma e marca sozinha'],['barbeiro','scissors','Barbeiro','Rafa, a própria agenda'],['dono','phone','Davidson no celular','Hoje, agenda e financeiro'],['painel','grid','Painel do Davidson','Agenda, clientes e dinheiro'],['monitor','monitor','Monitor do salão','Para o tablet, só o Davidson'],['monet','coins','Monetização','Como o app dá dinheiro']];
 let MOD='cliente';
 /* O que é cada módulo: aparece à esquerda ao passar o mouse ou clicar */
-const QUE={nova:['Quem chega pela primeira vez','Abre o link e já vê os horários livres, sem cadastro. O CPF só é pedido na hora de confirmar.'],
+const QUE={entrada:['A primeira vez no link','A pessoa vê as boas-vindas e cria a conta com nome, CPF, nascimento e WhatsApp. Depois entra só com CPF e nascimento.'],
+ nova:['Quem chega pela primeira vez','Abre o link e já vê os horários livres, sem cadastro. O CPF só é pedido na hora de confirmar.'],
  cliente:['O app do cliente','Marca em 4 toques, repete o último corte em 2, muda, cancela, vê a comunidade e reserva produtos.'],
  ia:['A assistente que atende','Conversa como gente: pergunta se a pessoa vem, marca, muda e cancela, direto na agenda da barbearia.'],
  barbeiro:['O app do barbeiro','Cada barbeiro vê a própria agenda, a anotação de cada cliente e a comissão do dia.'],
@@ -21,6 +22,7 @@ X.modo=k=>{X.fechaKm();fechaTudo();$('#painel').hidden=$('#monet').hidden=$('#mo
  else if(k=='monet')monet(0);
  else if(k=='monitor')monitor();
  else if(k=='ia'){A.modo='cliente';if(S.eu==null)S.eu=0;A.pilha=[{t:'inicio'}];A.B=null;X.ia()}
+ else if(k=='entrada'){A.modo='cliente';S.eu=null;A.pilha=[{t:'inicio'}];A.B=null;desenha();A.entrar={p:'boas',cpf:'',nasc:'',nome:'',tel:'',faz:()=>{A.pilha=[{t:'inicio'}];desenha('e-fade')}};cheia(telaEntrar,'c-ent')}
  else{A.modo=k=='nova'?'cliente':k;if(k=='nova')S.eu=null;if(k=='cliente'&&S.eu==null){S.eu=CLI.find(c=>c.cpf=='12345678909').id}A.pilha=[{t:raiz()}];A.B=null;desenha('e-fade')}palModos()};
 X.ecoAbre=ir=>{X.modo('painel');X.p(ir=='vaga'?'agenda':ir)};
 /* Exemplos em reais: contas simples, feitas com os preços de exemplo do próprio protótipo */
@@ -48,7 +50,7 @@ X.mon=monet;X.monTela=()=>$('#mo-fone').scrollIntoView({behavior:REDUZ?'auto':'s
  $('#fundo').innerHTML=`<svg viewBox="0 0 1000 1000"><g stroke="currentColor">${s}</g><g class="pont"><path d="M500 500V500A476 476 0 0 0 262 88z" class="ras"/><path d="M500 500V80" stroke="#cba75f" stroke-width="2" opacity=".22"/><path d="M500 84V14" stroke="#cba75f" stroke-width="7"/></g></svg>`;
  {const k=$('.k-dir'),v=e=>{const b=e.target.closest('[data-a^="modo:"]');if(b)que(b.dataset.a.slice(5))};k.addEventListener('pointerover',v);k.addEventListener('focusin',v);k.addEventListener('pointerleave',()=>que(MOD))}
  S.eu=0;palModos();document.body.className='v-cliente';desenha('e-fade');
- const h=location.hash.slice(1);if(['painel','monet','barbeiro','dono','nova','ia','monitor'].includes(h))X.modo(h);
+ const h=location.hash.slice(1);if(['painel','monet','barbeiro','dono','nova','ia','monitor','entrada'].includes(h))X.modo(h);
  /* Dica do gráfico: passar o mouse, tocar ou usar o teclado */
  const tip=$('#tip');const mo=e=>{const t=e.target.closest?.('[data-tip]');if(!t){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;const r=t.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(6,r.top-tip.offsetHeight-8)+'px'};
  for(const n of['pointerover','pointerdown','focusin'])document.addEventListener(n,mo);document.addEventListener('scroll',()=>tip.hidden=true,true);
