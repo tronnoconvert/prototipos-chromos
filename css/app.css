@@ -17,7 +17,7 @@ img.lg{object-fit:contain}
 /* ---------- Palco ---------- */
 #palco{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(28px,5vw,88px);padding:0 clamp(24px,4vw,72px);position:relative;overflow:hidden}
 #fundo{position:absolute;left:50%;top:50%;width:max(108vw,136vh);aspect-ratio:1;transform:translate(-50%,-50%);color:#b9b9bf}
-#fundo svg{width:100%;height:100%}.seg{transform-origin:500px 500px;animation:gira 60s linear infinite}
+#fundo svg{width:100%;height:100%}#fundo .pont{transform-origin:500px 500px;animation:gira 60s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
 .k-esq,.k-dir,#casa-fone{position:relative}
 .k-esq{justify-self:end;max-width:330px}
@@ -180,7 +180,7 @@ dl>div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border
 @media(max-width:999px){.mo{grid-template-columns:minmax(0,1fr)}.mo-f #mo-fone{position:static;height:740px;max-width:400px;margin:auto}.ver-t{display:inline-flex!important;margin-top:14px;background:var(--lume)!important;color:var(--c111)!important}.mo-i.on{margin:0 -8px;padding:4px 16px 18px}#monet>header .marca b{display:none}}
 #tip{position:fixed;z-index:99;background:#111112;color:#f1f1f3;font-size:13.5px;padding:7px 11px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px #0005}
 @media(max-width:360px){.md .bt{padding:0 5px;font-size:13.5px}.prox-a .peq{width:86px}.prox h2{font-size:23px}.lsm img{width:80px}.lsm{gap:10px}.pa .bt.lum{padding:0 9px;font-size:13px}.pa>button:not(.bt){min-width:36px}.cab-c h1{font-size:26px}.ola{font-size:27px}.prox-b .bt .i{display:none}.conf-t h2{font-size:46px}.conf-t .mostr{width:108px}.la{gap:9px;padding:8px 12px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.seg{animation:none!important}.st-bs .v{animation:enche 6s linear forwards!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#fundo .pont{animation:none!important}.st-bs .v{animation:enche 6s linear forwards!important}}
 @media(max-width:360px){.serv button:not(.gd) b{font-size:14px;letter-spacing:-.01em}.serv button:not(.gd) div{padding:30px 7px 8px}}
 
 /* ---------- Marca e palco ---------- */
@@ -211,3 +211,5 @@ body{background:var(--c0a0a0b);color:var(--cf1f1f3)}#palco{background:radial-gra
 .qc>span{flex:1;align-self:center;padding-left:16px;line-height:1.15}.qc b{display:block;font:500 21px/1.1 var(--fj);letter-spacing:.01em}.qc small{font-size:13.5px;opacity:.78}
 .qc>i{width:104px;display:grid;place-items:center;padding-left:24px;background:linear-gradient(150deg,#e9cf97,#b98f45 60%,#d9b873);color:#171208;clip-path:polygon(34px 0,100% 0,100% 100%,0 100%);transition:width .3s var(--cv)}.qc .i{width:25px;height:25px;transition:transform .3s var(--cv)}
 .qc:hover>i{width:124px}.qc:active>i{width:100%}.qc:active .i{transform:rotate(-24deg) scale(1.15)}
+#fundo{color:#3a3a3f;width:max(109vw,112vh)}#fundo .h{stroke:#8d8d95}#fundo .ras{fill:#cba75f;opacity:.05}
+#k-que{min-height:246px}.k-esq #k-que h1{margin:26px 0 14px}.k-esq #k-que p{font-size:17px;color:#d2d2d7}.k-hora{color:#8f8f97!important}

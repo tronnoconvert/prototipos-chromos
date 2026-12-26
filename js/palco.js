@@ -2,7 +2,18 @@
 /* Apresentação: celular no centro, "Ver o app como" e página de monetização */
 const MODOS=[['nova','user','Primeira visita','Sem CPF ainda, já vê horários'],['cliente','cal','Cliente com horário marcado','Lucas, hoje às '+hh(H0)],['ia','msg','Conversa com a assistente','Confirma e marca sozinha'],['barbeiro','scissors','Barbeiro','Rafa, a própria agenda'],['dono','phone','Davidson no celular','Hoje, agenda e financeiro'],['painel','grid','Painel do Davidson','Agenda, clientes e dinheiro'],['monitor','monitor','Monitor do salão','Para o tablet, só o Davidson'],['monet','coins','Monetização','Como o app dá dinheiro']];
 let MOD='cliente';
-function palModos(){const h=MODOS.map(([k,i,n,d])=>`<button data-a="modo:${k}" class="${MOD==k?'on':''} ${k=='monet'?'dq':''}">${I(i)}<span><b>${n}</b><small>${d}</small></span></button>`).join('');$('#k-modos').innerHTML=h;return h}
+/* O que é cada módulo: aparece à esquerda ao passar o mouse ou clicar */
+const QUE={nova:['Quem chega pela primeira vez','Abre o link e já vê os horários livres, sem cadastro. O CPF só é pedido na hora de confirmar.'],
+ cliente:['O app do cliente','Marca em 4 toques, repete o último corte em 2, muda, cancela, vê a comunidade e reserva produtos.'],
+ ia:['A assistente que atende','Conversa como gente: pergunta se a pessoa vem, marca, muda e cancela, direto na agenda da barbearia.'],
+ barbeiro:['O app do barbeiro','Cada barbeiro vê a própria agenda, a anotação de cada cliente e a comissão do dia.'],
+ dono:['A barbearia no bolso do Davidson','Quanto entrou hoje, quem falta confirmar e os espaços vazios, de onde ele estiver.'],
+ painel:['O painel do Davidson','Agenda completa, clientes, caixa, estoque, equipe e financeiro no computador, em tela cheia.'],
+ monitor:['O monitor do salão','Fica num tablet no balcão. Quem confirma na conversa aparece aqui na hora. Só o Davidson abre.'],
+ monet:['Como o app dá dinheiro','Nove jeitos de faturar mais, cada um com a tela funcionando e uma conta de exemplo.']};
+let _qk='';
+function que(k){const e=$('#k-que');if(!e||k==_qk)return;_qk=k;const[t,x]=QUE[k];e.innerHTML=`<h1>${t}</h1><p>${x}</p>`;if(!REDUZ)e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.7,.3,1)'})}
+function palModos(){const h=MODOS.map(([k,i,n,d])=>`<button data-a="modo:${k}" class="${MOD==k?'on':''} ${k=='monet'?'dq':''}">${I(i)}<span><b>${n}</b><small>${d}</small></span></button>`).join('');$('#k-modos').innerHTML=h;que(MOD);return h}
 X.verComo=()=>{const k=$('#kmenu');k.hidden=false;k.innerHTML=`<div class="km-f" data-a="fechaKm"></div><div class="km"><h2>Ver o app como</h2>${palModos()}<p>Protótipo navegável. Pessoas, preços e resultados são dados de exemplo.</p></div>`};
 X.fechaKm=()=>{$('#kmenu').hidden=true};
 X.modo=k=>{X.fechaKm();fechaTudo();$('#painel').hidden=$('#monet').hidden=$('#monitor').hidden=true;MN.aberto=false;MN.pin='';$('#casa-fone').append($('#fone'));MOD=k;A.vista=k=='painel'?'painel':'fone';document.body.className='v-'+k;
@@ -32,7 +43,10 @@ X.mon=monet;X.monTela=()=>$('#mo-fone').scrollIntoView({behavior:REDUZ?'auto':'s
 
 (function(){
  $('#k-logo').innerHTML=im('logo','Barbearia Chromos');$('#k-hora').textContent=`Na demonstração são ${hh(AG)} de ${diaL(0)}.`;
- $('#fundo').innerHTML='<svg viewBox="0 0 1000 1000" fill="none" stroke="currentColor"><path d="M500 15A485 485 0 0 0 500 985" stroke-width="46"/></svg>';
+ /* Relógio de parede no fundo: marcas de prata e ponteiro dourado dando a volta */
+ let s='';for(let i=0;i<240;i++){const g=i%20==0,q=i%4==0,a=i*1.5*Math.PI/180,r=496,l=g?58:q?28:14,f=z=>[(500+z*Math.sin(a)).toFixed(1),(500-z*Math.cos(a)).toFixed(1)];s+=`<path d="M${f(r)}L${f(r-l)}" stroke-width="${g?8:q?2.4:1.2}" ${g?'class="h"':''}/>`}
+ $('#fundo').innerHTML=`<svg viewBox="0 0 1000 1000"><g stroke="currentColor">${s}</g><g class="pont"><path d="M500 500V500A476 476 0 0 0 262 88z" class="ras"/><path d="M500 500V80" stroke="#cba75f" stroke-width="2" opacity=".22"/><path d="M500 84V14" stroke="#cba75f" stroke-width="7"/></g></svg>`;
+ {const k=$('.k-dir'),v=e=>{const b=e.target.closest('[data-a^="modo:"]');if(b)que(b.dataset.a.slice(5))};k.addEventListener('pointerover',v);k.addEventListener('focusin',v);k.addEventListener('pointerleave',()=>que(MOD))}
  S.eu=0;palModos();document.body.className='v-cliente';desenha('e-fade');
  const h=location.hash.slice(1);if(['painel','monet','barbeiro','dono','nova','ia','monitor'].includes(h))X.modo(h);
  /* Dica do gráfico: passar o mouse, tocar ou usar o teclado */
