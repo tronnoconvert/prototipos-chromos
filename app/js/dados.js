@@ -53,6 +53,8 @@ const PL=[
  {id:'ritmo',n:'Plano Ritmo',preco:149,txt:'Até 3 cortes por mês',tem:['3 cortes por mês','Prioridade na lista de espera']},
  {id:'cont',n:'Plano Contínuo',preco:199,txt:'Cortes sem limite',tem:['Cortes sem limite','10% nos produtos','Prioridade na lista de espera']},
  {id:'comp',n:'Plano Completo',preco:299,txt:'Corte e barba sem limite',tem:['Corte e barba sem limite','15% nos produtos','Um convidado por mês']}];
+/* Preços, nomes e equipe podem mudar na ficha de cada barbearia */
+SV.forEach(s=>Object.assign(s,FICHA.servicos[s.id]));BR.forEach(b=>Object.assign(b,FICHA.equipe[b.id]));
 const PG={pix:['Pix',0],debito:['Débito',.012],credito:['Crédito',.03],dinheiro:['Dinheiro',0]};
 const REFPLANO=45,COMPROD=.1;
 const sv=i=>SV.find(x=>x.id==i),br=i=>BR.find(x=>x.id==i),pr=i=>PR.find(x=>x.id==i),pl=i=>PL.find(x=>x.id==i);
@@ -167,7 +169,7 @@ const POSTS=[
  ['casa','p16','Sábado cheio. Obrigado pela casa.',null,146,102],['b:caio','p1','Risca feita na navalha, do jeito antigo.','corte',170,61]
 ].map(([q,f,t,s,h,l],i)=>({id:'p'+i,q,f,t,s,h,l,eu:false,sal:false,bar:q[0]=='b'?q.slice(2):{2:'rafa',6:'davi',11:'davi',14:'teo'}[i]||null,com:[]}));
 [[0,4,'Ficou absurdo'],[0,9,'Davi não erra'],[1,2,'Esse óleo tem pra vender aí?'],[1,'b:rafa','Tem sim, dá pra reservar pelo app'],[2,12,'Ficou bom demais'],[4,1,'Quero igual sábado'],[4,8,'Referência'],[6,5,'Oito meses! Respeito'],[8,17,'Topete nota dez'],[11,6,'O risco deu outra cara']].forEach(([i,q,t])=>POSTS[i].com.push({q:typeof q=='number'?'c:'+q:q,t}));
-const quem=q=>q=='casa'?{n:'Chromos',casa:1}:q[0]=='b'?{n:br(q.slice(2)).n,img:'a'+br(q.slice(2)).f,bar:q.slice(2),sel:1}:{n:cl(+q.slice(2)).n,img:cl(+q.slice(2)).f,ini:1,cli:+q.slice(2)};
+const quem=q=>q=='casa'?{n:NOME,casa:1}:q[0]=='b'?{n:br(q.slice(2)).n,img:'a'+br(q.slice(2)).f,bar:q.slice(2),sel:1}:{n:cl(+q.slice(2)).n,img:cl(+q.slice(2)).f,ini:1,cli:+q.slice(2)};
 const STO=[
  {q:'casa',v:0,it:[{f:'hero',t:'Últimos horários de hoje',ag:1,h:1},{f:'t4',t:'Qual vem no próximo?',enq:['Barba cheia','Rosto limpo'],vt:[31,18],h:3}]},
  {q:'b:rafa',v:0,it:[{f:'t3',t:'Navalha afinada',ag:'rafa',h:2}]},{q:'b:davi',v:0,it:[{f:'t1',t:'Degradê ou tesoura?',enq:['Degradê','Tesoura'],vt:[44,21],h:4}]},{q:'b:caio',v:0,it:[{f:'t2',t:'Finalização do dia',ag:'caio',h:5}]},{q:'c:7',v:0,it:[{f:'corr',t:'Esperando a vez',h:6}]}];
@@ -175,11 +177,11 @@ const STO=[
 /* ---------- Estado ---------- */
 const S={eu:null,fila:[],espera:[{cli:9,d:3,bar:'rafa'},{cli:14,d:3,bar:'any'}],reservas:[{id:'r1',cli:12,pid:'ole',ag:null,st:'separado'}],
  notif:[{id:1,g:'Novas',f:['c4','c9'],ic:'heart',t:'<b>Vitor e mais 8</b> curtiram seu comentário',h:'20 min',nova:1},{id:2,g:'Novas',f:['a1'],ic:'cal',t:`<b>Seu horário é hoje às ${hh(H0)}</b> com o Rafa`,h:'2 h',nova:1,ac:'conf'},
-  {id:3,g:'Ontem',f:['a2'],ic:'camera',t:'<b>Davi</b> publicou um degradê novo',h:'1 d',th:'p2',ac:'com'},{id:4,g:'Ontem',casa:1,ic:'tag',t:'<b>Chromos</b> abriu a promoção Tarde com desconto',h:'1 d',ac:'promo'},
+  {id:3,g:'Ontem',f:['a2'],ic:'camera',t:'<b>Davi</b> publicou um degradê novo',h:'1 d',th:'p2',ac:'com'},{id:4,g:'Ontem',casa:1,ic:'tag',t:'<b>'+NOME+'</b> abriu a promoção Tarde com desconto',h:'1 d',ac:'promo'},
   {id:5,g:'Esta semana',f:['c7','c12','c2'],ic:'msg',t:'<b>Thiago, Igor e mais 3</b> comentaram no corte do Rafa',h:'3 d',th:'p9',ac:'com'},{id:6,g:'Esta semana',casa:1,ic:'star',t:'Você ganhou <b>1 marca</b> no cartão fidelidade',h:'4 d',ac:'fid'}],
  mod:[{id:'m1',tp:'post',q:'c:5',f:'p12',t:'Corte de hoje, valeu Caio',bar:'caio',s:'corte'},{id:'m2',tp:'denuncia',q:'c:10',post:'p14',t:'Foto mostra outra pessoa sem autorização',de:16}],
  avs:[[7,'rafa',5,'Barba perfeita e no horário marcado.',0],[13,'davi',5,'O risco ficou certinho.',-1],[3,'teo',4,'Bom corte. Esperei dez minutos.',-1],[4,'caio',5,'Tesoura de verdade, coisa rara.',-2],[8,'rafa',5,'Atendimento calmo, sem pressa.',-3],[1,'davi',5,'Melhor degradê que já fiz.',-3],[16,'teo',4,'Meu filho saiu feliz.',-5],[11,'caio',5,'Respeitou a pele sensível.',-6]].map(([c,b,n,t,d],i)=>({id:'e'+i,c,b,n,t,d,ok:i>1})),
- hist:[{q:'Davidson',t:'Criou a promoção Tarde com desconto',h:'Ontem, 18:12'},{q:'Davidson',t:'Mudou o preço de Barba de R$ 42 para R$ 45',h:'Ontem, 18:05'},{q:'Rafa Nunes',t:'Fechou a tarde de quinta',h:'Seg, 09:20'}],
+ hist:[{q:DONO,t:'Criou a promoção Tarde com desconto',h:'Ontem, 18:12'},{q:DONO,t:'Mudou o preço de Barba de R$ 42 para R$ 45',h:'Ontem, 18:05'},{q:'Rafa Nunes',t:'Fechou a tarde de quinta',h:'Seg, 09:20'}],
  avisos:[{t:'Café novo na recepção',txt:'Chegue dez minutos antes e aproveite.',h:'há 12 dias',n:702}],
  textos:{ola:'Seu horário, no ponto.',conv:'Tem cadeira livre hoje',com:'Comunidade',end:'Endereço de exemplo, 100, Centro',conf:'Fechado. Te esperamos.'},
  prazo:2,aprovar:true,caixa:{aberto:true,troco:200,fecho:null},metaCasa:50000,indic:2,deps:[],dados:{}};

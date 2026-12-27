@@ -1,6 +1,6 @@
 'use strict';
 /* Apresentação: celular no centro, "Ver o app como" e página de monetização */
-const MODOS=[['entrada','door','Abrindo o link','Boas-vindas e cadastro'],['nova','user','Primeira visita','Sem CPF ainda, já vê horários'],['cliente','cal','Cliente com horário marcado','Lucas, hoje às '+hh(H0)],['ia','msg','Conversa com a assistente','Confirma e marca sozinha'],['barbeiro','scissors','Barbeiro','Rafa, a própria agenda'],['dono','phone','Davidson no celular','Hoje, agenda e financeiro'],['deitado','refresh','Modo cadeira','Celular deitado, enquanto corta'],['painel','grid','Painel do Davidson','Agenda, clientes e dinheiro'],['monitor','monitor','Monitor do salão','Para o tablet, só o Davidson'],['monet','coins','Monetização','Como o app dá dinheiro']];
+const MODOS=[['entrada','door','Abrindo o link','Boas-vindas e cadastro'],['nova','user','Primeira visita','Sem CPF ainda, já vê horários'],['cliente','cal','Cliente com horário marcado','Lucas, hoje às '+hh(H0)],['ia','msg','Conversa com a assistente','Confirma e marca sozinha'],['barbeiro','scissors','Barbeiro','Rafa, a própria agenda'],['dono','phone',DONO+' no celular','Hoje, agenda e financeiro'],['deitado','refresh','Modo cadeira','Celular deitado, enquanto corta'],['painel','grid','Painel d'+ODONO,'Agenda, clientes e dinheiro'],['monitor','monitor','Monitor do salão','Para o tablet, só '+ODONO],['monet','coins','Monetização','Como o app dá dinheiro']].filter(([k])=>tem({ia:'ia',monitor:'monitor',deitado:'cadeira'}[k]));
 let MOD='cliente';
 /* O que é cada módulo: aparece à esquerda ao passar o mouse ou clicar */
 const QUE={entrada:['A primeira vez no link','A pessoa vê as boas-vindas e cria a conta com nome, CPF, nascimento e WhatsApp. Depois entra só com CPF e nascimento.'],
@@ -8,10 +8,10 @@ const QUE={entrada:['A primeira vez no link','A pessoa vê as boas-vindas e cria
  cliente:['O app do cliente','Marca em 4 toques, repete o último corte em 2, muda, cancela, vê a comunidade e reserva produtos.'],
  ia:['A assistente que atende','Conversa como gente: pergunta se a pessoa vem, marca, muda e cancela, direto na agenda da barbearia.'],
  barbeiro:['O app do barbeiro','Cada barbeiro vê a própria agenda, a anotação de cada cliente e a comissão do dia.'],
- dono:['A barbearia no bolso do Davidson','Quanto entrou hoje, quem falta confirmar e os espaços vazios, de onde ele estiver.'],
+ dono:['A barbearia no bolso d'+ODONO,'Quanto entrou hoje, quem falta confirmar e os espaços vazios, de onde '+ELE+' estiver.'],
  deitado:['Deitou o celular, virou placar','Letras grandes para ler de longe: quem confirmou, quem falta e quem acabou de marcar, pelo app ou pelo WhatsApp. Avisa sozinho.'],
- painel:['O painel do Davidson','Agenda completa, clientes, caixa, estoque, equipe e financeiro no computador, em tela cheia.'],
- monitor:['O monitor do salão','Fica num tablet no balcão. Quem confirma na conversa aparece aqui na hora. Só o Davidson abre.'],
+ painel:['O painel d'+ODONO,'Agenda completa, clientes, caixa, estoque, equipe e financeiro no computador, em tela cheia.'],
+ monitor:['O monitor do salão','Fica num tablet no balcão. Quem confirma na conversa aparece aqui na hora. Só '+ODONO+' abre.'],
  monet:['Como o app dá dinheiro','Nove jeitos de faturar mais, cada um com a tela funcionando e uma conta de exemplo.']};
 let _qk='';
 function que(k){const e=$('#k-que');if(!e||k==_qk)return;_qk=k;const[t,x]=QUE[k];e.innerHTML=`<h1>${t}</h1><p>${x}</p>`;if(!REDUZ)e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.7,.3,1)'})}
@@ -46,13 +46,13 @@ function monet(i){_mi=+i;A.modo='cliente';S.eu=S.eu??0;const m=$('#monet');fecha
 X.mon=monet;X.monTela=()=>$('#mo-fone').scrollIntoView({behavior:REDUZ?'auto':'smooth',block:'start'});
 
 (function(){
- $('#k-logo').innerHTML=im('logo','Barbearia Chromos');$('#k-hora').textContent=`Na demonstração são ${hh(AG)} de ${diaL(0)}.`;
+ $('#k-logo').innerHTML=LOGAO();$('#k-hora').textContent=`Na demonstração são ${hh(AG)} de ${diaL(0)}.`;
  /* Relógio de parede no fundo: marcas de prata e ponteiro dourado dando a volta */
  let s='';for(let i=0;i<240;i++){const g=i%20==0,q=i%4==0,a=i*1.5*Math.PI/180,r=496,l=g?58:q?28:14,f=z=>[(500+z*Math.sin(a)).toFixed(1),(500-z*Math.cos(a)).toFixed(1)];s+=`<path d="M${f(r)}L${f(r-l)}" stroke-width="${g?8:q?2.4:1.2}" ${g?'class="h"':''}/>`}
- $('#fundo').innerHTML=`<svg viewBox="0 0 1000 1000"><g stroke="currentColor">${s}</g><g class="pont"><path d="M500 500V500A476 476 0 0 0 262 88z" class="ras"/><path d="M500 500V80" stroke="#cba75f" stroke-width="2" opacity=".22"/><path d="M500 84V14" stroke="#cba75f" stroke-width="7"/></g></svg>`;
+ $('#fundo').innerHTML=`<svg viewBox="0 0 1000 1000"><g stroke="currentColor">${s}</g><g class="pont"><path d="M500 500V500A476 476 0 0 0 262 88z" class="ras"/><path d="M500 500V80" stroke="${CORM}" stroke-width="2" opacity=".22"/><path d="M500 84V14" stroke="${CORM}" stroke-width="7"/></g></svg>`;
  {const k=$('.k-dir'),v=e=>{const b=e.target.closest('[data-a^="modo:"]');if(b)que(b.dataset.a.slice(5))};k.addEventListener('pointerover',v);k.addEventListener('focusin',v);k.addEventListener('pointerleave',()=>que(MOD))}
  S.eu=0;palModos();document.body.className='v-cliente';desenha('e-fade');
- const h=location.hash.slice(1);if(['painel','monet','barbeiro','dono','nova','ia','monitor','entrada','deitado'].includes(h))X.modo(h);
+ const h=location.hash.slice(1);if(['painel','monet','barbeiro','dono','nova','ia','monitor','entrada','deitado'].includes(h)&&(h=='nova'||MODOS.some(m=>m[0]==h)))X.modo(h);
  /* Dica do gráfico: passar o mouse, tocar ou usar o teclado */
  const tip=$('#tip');const mo=e=>{const t=e.target.closest?.('[data-tip]');if(!t){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;const r=t.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(6,r.top-tip.offsetHeight-8)+'px'};
  for(const n of['pointerover','pointerdown','focusin'])document.addEventListener(n,mo);document.addEventListener('scroll',()=>tip.hidden=true,true);

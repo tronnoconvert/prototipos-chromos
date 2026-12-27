@@ -78,7 +78,7 @@ const IC={chair:'<path d="M9 3h6v3H9zM8 8h8v7H8zM5 11v4h14v-4M12 15v4M8 21h8"/>'
 };
 const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 
-/* Ícones próprios da Chromos, em dourado: desenhados a partir do C, da navalha, do pente e da cadeira */
+/* Ícones próprios, em dourado: desenhados a partir do C, da navalha, do pente e da cadeira */
 const OURO={
 geral:'<path d="M25 8.4A11.5 11.5 0 1 0 25 23.6"/><path d="M16 9.2V16l5 3.2"/><path d="M27 16h2"/><circle class="c" cx="16" cy="16" r="1.5"/>',
 agenda:'<path class="f" d="M5 9h22v5.5H5z"/><path d="M5 9h22v18H5zM5 14.5h22M9 9V4.8M13 9V4.8M17 9V4.8M21 9V4.8"/><path d="M11.5 20.6l3 3 6-6"/>',
