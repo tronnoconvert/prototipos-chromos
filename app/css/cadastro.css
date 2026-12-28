@@ -26,3 +26,5 @@
 .cz-pn .cz-e>li{background:none;border:1px solid var(--ln)}
 /* Mais um item no menu "Ver o app como": cabe inteiro em tela de notebook */
 @media(min-width:1000px) and (max-height:1000px){#k-modos button{padding:6px 14px}.k-dir h2{margin-bottom:6px}#k-modos .dq,#k-modos .dq.on{margin-top:6px}}
+.cz-av{margin-top:14px!important}
+.h4-x button:first-child:nth-last-child(odd){grid-column:1/-1}
