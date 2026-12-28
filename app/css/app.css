@@ -1,4 +1,4 @@
-/* Chromos: preto, prata e dourado, tirados da logo */
+/* Aplicativo do cliente: as cores vêm da ficha da barbearia */
 @font-face{font-family:Jost;src:url(../fonte/jost.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:InterC;src:url(../fonte/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{--pt:var(--q-c9a45c,#c9a45c);--lume:#f1f1f3;--sub:#a6a6ad;--bg:#111112;--g1:#1b1b1d;--g2:#262629;--ln:#343437;--aco:linear-gradient(150deg,#f2f2f4,#9b9ba2 48%,#d4d4d9);--cv:cubic-bezier(.2,.7,.3,1);--ft:-apple-system,BlinkMacSystemFont,"SF Pro Text",InterC,Inter,"Segoe UI",Roboto,sans-serif;--fj:Jost,Futura,"Century Gothic",sans-serif}

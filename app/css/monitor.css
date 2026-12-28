@@ -1,4 +1,4 @@
-/* Monitor do Davidson: feito para tablet em pé no balcão, legível de longe */
+/* Monitor do salão: feito para tablet em pé no balcão, legível de longe */
 #monitor{position:fixed;inset:0;z-index:30;background:radial-gradient(1000px 600px at 65% 40%,var(--c232325),var(--c0a0a0b) 75%);color:var(--cf1f1f3);display:grid;grid-template:minmax(0,1fr) auto/392px minmax(0,1fr);gap:0 34px;padding:22px 34px 0}
 #mn-lado{display:grid;align-items:center;min-height:0}#mn-fone{height:min(844px,calc(100dvh - 92px))}
 .mn-tab{align-self:center;height:min(800px,calc(100dvh - 92px));border:12px solid #050506;border-radius:30px;box-shadow:0 0 0 2px #6c6c73,0 0 0 3px #d6d6db,0 40px 90px -20px #000;overflow:hidden;background:#0c0c0d}
