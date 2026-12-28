@@ -1,6 +1,6 @@
 'use strict';
 /* Apresentação: celular no centro, "Ver o app como" e página de monetização */
-const MODOS=[['entrada','door','Abrindo o link','Boas-vindas e cadastro'],['nova','user','Primeira visita','Sem CPF ainda, já vê horários'],['cliente','cal','Cliente com horário marcado','Lucas, hoje às '+hh(H0)],['presc','pres_','Presente do cliente','O jogo das 3 caixinhas'],['ia','msg','Secretária virtual com IA','Confirma e marca sozinha'],['barbeiro','scissors','Barbeiro','Rafa, a própria agenda'],['dono','phone',DONO+' no celular','Hoje, agenda e financeiro'],['vazia','image','Barbearia nova','Sem fotos, '+ODONO+' coloca as dele'],['semia','pres_','Dia 15, sem a IA','Ganha um presente para ativar'],['comia','refresh','Voltar com a IA ligada','Mostra o app completo'],['deitado','refresh','Modo cadeira','Celular deitado, enquanto corta'],['painel','grid','Painel d'+ODONO,'Agenda, clientes e dinheiro'],['monitor','monitor','Monitor do salão','Para o tablet, só '+ODONO],['monet','coins','Monetização','Como o app dá dinheiro']];
+const MODOS=[['entrada','door','Abrindo o link','Boas-vindas e cadastro'],['nova','user','Primeira visita','Sem CPF ainda, já vê horários'],['cliente','cal','Cliente com horário marcado','Lucas, hoje às '+hh(H0)],['presc','pres_','Presente do cliente','O jogo das 3 caixinhas'],['ia','msg','Secretária virtual com IA','Confirma e marca sozinha'],['barbeiro','scissors','Barbeiro','Rafa, a própria agenda'],['dono','phone',DONO+' no celular','Hoje, agenda e financeiro'],['cadastro','pin','Primeiro acesso d'+ODONO,'Um cadastro só, em 6 etapas'],['vazia','image','Barbearia nova','Sem fotos, '+ODONO+' coloca as dele'],['semia','pres_','Dia 15, sem a IA','Ganha um presente para ativar'],['comia','refresh','Voltar com a IA ligada','Mostra o app completo'],['deitado','refresh','Modo cadeira','Celular deitado, enquanto corta'],['painel','grid','Painel d'+ODONO,'Agenda, clientes e dinheiro'],['monitor','monitor','Monitor do salão','Para o tablet, só '+ODONO],['monet','coins','Monetização','Como o app dá dinheiro']];
 const modVe=k=>k=='semia'?tem('ia'):k=='comia'?!tem('ia'):tem({ia:'ia',monitor:'monitor',deitado:'cadeira'}[k]);
 let MOD='cliente';
 /* O que é cada módulo: aparece à esquerda ao passar o mouse ou clicar */
@@ -9,6 +9,7 @@ const QUE={entrada:['A primeira vez no link','A pessoa vê as boas-vindas e cria
  cliente:['O app do cliente','Marca em 4 toques, repete o último corte em 2, muda, cancela, vê a comunidade e reserva produtos.'],
  ia:['Secretária virtual com IA','Transforma conversa em horário marcado: pergunta se a pessoa vem, marca, muda e cancela, direto na agenda da barbearia.'],
  presc:['Um presente, em forma de jogo','O cliente abre o app, escolhe uma das 3 caixinhas e abre com o dedo. O desconto já entra no próximo horário. Quem define o presente é '+ODONO+', no painel.'],
+ cadastro:['Preencheu uma vez, está pronto','No primeiro acesso, '+ODONO+' coloca endereço, horários, serviços, pagamento e equipe. Com isso o cliente recebe a resposta na hora, sem gastar IA.'],
  vazia:['A barbearia chega pronta para preencher','Cada serviço vem com um desenho de modelo. '+ODONOC+' troca pela foto do próprio trabalho, cria, edita, liga e desliga com um toque.'],
  semia:['Quando a barbearia ainda não tem a IA','No dia 15, '+ODONO+' ganha um presente: desconto no primeiro mês da IA. Depois disso o convite continua na tela, pequeno, e um toque faz o upgrade.'],
  comia:['Tudo ligado','A IA volta a atender o WhatsApp.'],
@@ -30,6 +31,7 @@ X.modo=k=>{semFotos(k=='vazia');if(k=='comia'){poeIA(1);k='dono'}if(k=='semia'||
  else if(k=='deitado'){A.modo='dono';A.pilha=[{t:'dhoje'}];deitado()}
  else if(k=='ia'){A.modo='cliente';if(S.eu==null)S.eu=0;A.pilha=[{t:'inicio'}];A.B=null;X.ia()}
  else if(k=='entrada'){A.modo='cliente';S.eu=null;A.pilha=[{t:'inicio'}];A.B=null;desenha();A.entrar={p:'boas',cpf:'',nasc:'',nome:'',tel:'',faz:()=>{A.pilha=[{t:'inicio'}];desenha('e-fade')}};cheia(telaEntrar,'c-ent')}
+ else if(k=='cadastro'){A.modo='dono';A.pilha=[{t:'dhoje'}];desenha();czAbre()}
  else if(k=='vazia'){A.modo='dono';A.pilha=[{t:'dhoje'},{t:'dserv'}];desenha('e-fade')}
  else if(k=='semia'){A.modo='dono';JG.pd=0;A.pilha=[{t:'dhoje'}];desenha('e-fade');presDono()}
  else if(k=='presc'){A.modo='cliente';S.eu=0;A.pilha=[{t:'inicio'}];A.B=null;delete PRESG[0];desenha('e-fade');presCli()}
@@ -60,7 +62,7 @@ X.mon=monet;X.monTela=()=>$('#mo-fone').scrollIntoView({behavior:REDUZ?'auto':'s
  $('#fundo').innerHTML=`<svg viewBox="0 0 1000 1000"><g stroke="currentColor">${s}</g><g class="pont"><path d="M500 500V500A476 476 0 0 0 262 88z" class="ras"/><path d="M500 500V80" stroke="${CORM}" stroke-width="2" opacity=".22"/><path d="M500 84V14" stroke="${CORM}" stroke-width="7"/></g></svg>`;
  {const k=$('.k-dir'),v=e=>{const b=e.target.closest('[data-a^="modo:"]');if(b)que(b.dataset.a.slice(5))};k.addEventListener('pointerover',v);k.addEventListener('focusin',v);k.addEventListener('pointerleave',()=>que(MOD))}
  S.eu=0;palModos();document.body.className='v-cliente';desenha('e-fade');
- const h=location.hash.slice(1);if(['painel','monet','barbeiro','dono','nova','ia','monitor','entrada','deitado','semia','presc'].includes(h)&&(h=='nova'||MODOS.some(m=>m[0]==h&&modVe(h))))X.modo(h);
+ const h=location.hash.slice(1);if(['painel','monet','barbeiro','dono','nova','ia','monitor','entrada','deitado','semia','presc','cadastro'].includes(h)&&(h=='nova'||MODOS.some(m=>m[0]==h&&modVe(h))))X.modo(h);
  /* Dica do gráfico: passar o mouse, tocar ou usar o teclado */
  const tip=$('#tip');const mo=e=>{const t=e.target.closest?.('[data-tip]');if(!t){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;const r=t.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(6,r.top-tip.offsetHeight-8)+'px'};
  for(const n of['pointerover','pointerdown','focusin'])document.addEventListener(n,mo);document.addEventListener('scroll',()=>tip.hidden=true,true);
