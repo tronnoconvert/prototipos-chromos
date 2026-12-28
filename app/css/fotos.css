@@ -1,0 +1,10 @@
+.ft-l{margin-bottom:0}
+/* Serviços só com texto */
+[data-semfoto~=s] .lsm img{display:none}[data-semfoto~=s] .lsm>div{padding:15px 6px 15px 17px}[data-semfoto~=s] .lsm b{font-size:20px}
+[data-semfoto~=s] .serv{grid-template-columns:1fr}[data-semfoto~=s] .serv button,[data-semfoto~=s] .serv .gd{grid-column:auto;height:auto;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--g1);text-align:left;overflow:visible}[data-semfoto~=s] .serv img{display:none}[data-semfoto~=s] .serv button div{position:static;padding:0!important;background:none}[data-semfoto~=s] .serv b,[data-semfoto~=s] .serv .gd b{font:500 19px/1.2 var(--fj)!important;color:var(--lume)}[data-semfoto~=s] .serv span{color:var(--sub)}[data-semfoto~=s] .serv em{position:static;background:none;padding:0;font-size:19px;color:var(--lume)}
+[data-semfoto~=s] .si-u:has([data-a^="siFoto:s"]) .si-f{display:none}
+/* Produtos só com texto */
+[data-semfoto~=p] .pg{grid-template-columns:1fr;gap:8px}[data-semfoto~=p] .pg .pal,[data-semfoto~=p] .pdt .pal,[data-semfoto~=p] .sep .pal{display:none}[data-semfoto~=p] .pg button,[data-semfoto~=p] .pg .lg2{grid-column:auto;display:block;background:var(--g1);border-radius:13px;text-align:left}[data-semfoto~=p] .pg button>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:16px!important;min-height:60px}[data-semfoto~=p] .pg b{flex:1;font:500 19px/1.2 var(--fj)!important}[data-semfoto~=p] .pg div span{font-size:19px!important}[data-semfoto~=p] .pg em{flex-basis:100%;margin:0}
+[data-semfoto~=p] .sep{grid-template-columns:1fr}[data-semfoto~=p] .sep>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;justify-items:start;gap:12px;text-align:left;padding:8px 8px 8px 14px;border-radius:12px;background:var(--g1)}[data-semfoto~=p] .sep .bt{width:auto;padding:0 14px}[data-semfoto~=p] .sep>div>span:nth-of-type(2){margin:0}
+[data-semfoto~=p] .si-u:has([data-a^="siFoto:p"]) .si-f{display:none}
+[data-semfoto] .si-t{padding-left:16px}

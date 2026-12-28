@@ -2,7 +2,7 @@
 /* FICHA: tudo que muda de uma barbearia para outra. O resto do aplicativo é igual para todas.
    A ficha vem do arquivo barbearia.js de cada barbearia ou da prévia do painel (window.name). */
 const FICHA=(()=>{
- const base={slug:'modelo',nome:'Sua Barbearia',completo:'',da:'',dono:'dono',art:'o',cor:'#c9a45c',tema:'escuro',logo:'',marca:'',logoFundo:'',funcoes:{},servicos:{},equipe:{}};
+ const base={slug:'modelo',nome:'Sua Barbearia',completo:'',da:'',dono:'dono',art:'o',cor:'#c4f02e',tema:'escuro',logo:'',marca:'',logoFundo:'',funcoes:{},servicos:{},equipe:{}};
  let f=window.BARBEARIA||{},previa=false;
  if(!window.BARBEARIA)try{const n=JSON.parse(window.name||'0');if(n&&n.conqor===1){f=n;previa=true}}catch{}
  const r={...base,...f},t=(v,m)=>String(v??'').replace(/[<>&"`]/g,'').trim().slice(0,m);
@@ -19,7 +19,7 @@ const tem=k=>FICHA.funcoes[k]!==false;
 /* Pasta do aplicativo mãe, para as imagens abrirem de qualquer endereço */
 const RAIZ=document.currentScript.getAttribute('src').replace(/js\/ficha\.js.*$/,'');
 /* Cor da marca: troca o matiz de todos os tons e mantém o brilho de cada um, então a leitura continua igual */
-const TONS=/*TONS*/["2a2317","33291a","3a2e1755","3a3020","3d3220","4a3a18","4a3a1800","4a4030","544123","57503f","5b4517","5c430f","6b4d14","7a5a1c","7a5e2f","7f5d1b","8a651d","8d6a24","8d6a2b","8f6b22","a07d3f","a67c33","b08a3f","b58d42","b79a5e","b98f45","c49a4e","c9a45c","cba75f","cfae6a","d3b46c","d9b873","dcbc78","e0bd74","e0c283","e3c27c","e3c686","e6d09c","e6d5ab","e9cf97","e9d9b4","ecd9ab","f0d9a2","f0dfb4","f0e4c8","f3dda6","f3e3ba","f3e8cf","f4ead3"]/*FIM*/;
+const TONS=/*TONS*/["2a2317","33291a","3a2e1755","3a3020","3d3220","4a3a18","4a3a1800","4a4030","544123","57503f","5b4517","5c430f","6b4d14","7a5a1c","7a5e2f","7f5d1b","8a651d","8d6a24","8d6a2b","8f6b22","a07d3f","a67c33","b08a3f","b58d42","b79a5e","b98f45","c49a4e","c9a45c","c9a45c00","cba75f","cfae6a","d3b46c","d9b873","dcbc78","e0bd74","e0c283","e3c27c","e3c686","e6d09c","e6d5ab","e9cf97","e9d9b4","ecd9ab","f0d9a2","f0dfb4","f0e4c8","f3dda6","f3e3ba","f3e8cf","f4ead3"]/*FIM*/;
 const corM=(()=>{const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),L=a=>{const[r,g,b]=a.map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
  const[R,G,B]=rgb(FICHA.cor),x=Math.max(R,G,B),n=Math.min(R,G,B),l=(x+n)/2,s=x==n?0:(x-n)/(1-Math.abs(2*l-1)),h=x==n?0:60*(x==R?((G-B)/(x-n)+6)%6:x==G?(B-R)/(x-n)+2:(R-G)/(x-n)+4);
  const hsl=l=>{const a=s*Math.min(l,1-l);return[0,8,4].map(q=>{const k=(q+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))})},hex=a=>'#'+a.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');

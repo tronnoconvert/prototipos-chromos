@@ -34,12 +34,13 @@ const SV=[
  {id:'sobr',n:'Sobrancelha',dur:15,preco:25,foto:'s_sobr',txt:'Limpeza na navalha'},
  {id:'inf',n:'Corte infantil',dur:30,preco:50,foto:'s_inf',txt:'Até 12 anos'},
  {id:'cam',n:'Camuflagem de brancos',dur:45,preco:80,foto:'s_cam',txt:'Tom natural, sem marcar'}
-].map(s=>({...s,on:true,bars:['rafa','davi','caio','teo']}));
+].map(s=>({...s,on:true,bars:['rafa','davi','caio','teo','gui']}));
 const BR=[
  {id:'rafa',n:'Rafa Nunes',c:'Rafa',esp:'Navalha e barba cheia',f:'1',j:[600,1140],alm:720,com:.45,cor:'#257de0',nota:4.9,av:212,meta:11000,folga:null},
  {id:'davi',n:'Davi Rocha',c:'Davi',esp:'Degradê e cabelo crespo',f:'2',j:[540,1080],alm:780,com:.45,cor:'#f47230',nota:4.8,av:187,meta:11000,folga:null},
  {id:'caio',n:'Caio Lima',c:'Caio',esp:'Tesoura e cortes clássicos',f:'3',j:[660,1200],alm:840,com:.4,cor:'#00b894',nota:4.9,av:143,meta:10000,folga:1},
- {id:'teo',n:'Téo Martins',c:'Téo',esp:'Infantil e camuflagem',f:'4',j:[540,1080],alm:720,com:.4,cor:'#6a4ce2',nota:4.7,av:96,meta:9000,folga:2}];
+ {id:'teo',n:'Téo Martins',c:'Téo',esp:'Infantil e camuflagem',f:'4',j:[540,1080],alm:720,com:.4,cor:'#6a4ce2',nota:4.7,av:96,meta:9000,folga:2},
+ {id:'gui',n:'Gui Torres',c:'Gui',esp:'Social e finalização',f:'5',j:[600,1140],alm:780,com:.4,cor:'#d6457f',nota:4.8,av:88,meta:9000,folga:4}];
 const PR=[
  {id:'pom',n:'Pomada matte',preco:55,custo:22,est:14,min:6,cor:'#2b2b2d',tp:'lata',txt:'Fixação forte, sem brilho. 100 g'},
  {id:'ole',n:'Óleo de barba',preco:48,custo:18,est:9,min:6,cor:'#4a2c1c',tp:'gota',txt:'Hidrata sem pesar. 30 ml'},
@@ -71,6 +72,8 @@ CLI[0].nota='Máquina 1 na lateral, subindo pra 2. Tesoura em cima, sem tirar vo
 CLI[3].nota='Prefere tesoura. Não usar máquina abaixo do 3.';CLI[7].nota='Risco na lateral só quando pedir.';CLI[11].nota='Pele sensível: sem loção com álcool.';
 for(let i=1;i<=44;i++){const c=CLI[i*9%560+1];c.plano=um(['ritmo','cont','cont','comp']);c.pdia=ent(0,29);c.int=ent(10,16);if(c.plano=='comp')c.gosto='combo';else c.gosto='corte'}
 CLI.forEach(c=>c._px=c.desde>-130?c.desde:-122+Math.floor(rnd()*c.int));
+/* Clientes do quinto barbeiro: sorteio à parte, para a agenda dos outros quatro continuar igual */
+const _s1=_s,NB=CLI.length;_s=5501;for(let i=0;i<90;i++)CLI.push({id:NB+i,n:N1[i%30]+' '+['Silva','Souza','Santos'][Math.floor(i/30)],f:null,tel:'(00) 90000-'+String(1000+(NB+i)*11%9000).slice(-4),nasc:[ent(1,28),ent(1,12),ent(1968,2006)],int:ent(15,32),pref:'gui',gosto:um(['corte','corte','corte','combo','barba']),plano:null,nota:'',desde:i<70?-400:-ent(1,110),fid:ent(0,11),_px:-122+ent(0,28)});_s=_s1;
 const cl=i=>CLI[i];const pnome=c=>c.n.split(' ')[0];
 
 /* ---------- Agenda ---------- */
@@ -85,16 +88,20 @@ const vivo=a=>a.st!='cancelado'&&a.st!='falta';
 const jornada=(b,d)=>{const o=aberto(d),x=br(b);if(!o||x.folga===wd(d))return null;return[Math.max(o[0],wd(d)==6?540:x.j[0]),Math.min(o[1],wd(d)==6?1080:x.j[1])]};
 /* Regra central: ninguém divide o mesmo horário do mesmo barbeiro. No app real quem garante é o servidor. */
 const cabe=(b,d,ini,dur,menos)=>{const j=jornada(b,d);if(!j||ini<j[0]||ini+dur>j[1])return false;const al=br(b).alm;if(ini<al+60&&ini+dur>al)return false;return!doDia(d,b).some(a=>a.id!=menos&&vivo(a)&&ini<a.ini+a.dur&&ini+dur>a.ini)};
-const livres=(b,d,dur,menos)=>{const bs=b=='any'||!b?BR.map(x=>x.id):[b],o={};if(!aberto(d))return[];
+/* Só entra em "qualquer um" quem faz todos os serviços pedidos */
+const faz=(b,svs)=>!svs||svs.every(i=>!sv(i)||sv(i).bars.includes(b));
+const livres=(b,d,dur,menos,svs)=>{const bs=b=='any'||!b?BR.map(x=>x.id).filter(x=>faz(x,svs)):[b],o={};if(!aberto(d))return[];
  for(const x of bs){const fins=new Set(doDia(d,x).filter(vivo).map(a=>a.ini+a.dur));for(let t=540;t<1200;t+=15){if(d<0||d==0&&t<AG+10)continue;if((t%30==0||fins.has(t))&&cabe(x,d,t,dur,menos))(o[t]=o[t]||[]).push(x)}}
  return Object.keys(o).map(t=>({t:+t,bs:o[t]}))};
-const proximo=(b,dur)=>{for(let d=0;d<21;d++){const l=livres(b,d,dur);if(l.length)return{d,...l[0]}}return null};
+const proximo=(b,dur,svs)=>{for(let d=0;d<21;d++){const l=livres(b,d,dur,null,svs);if(l.length)return{d,...l[0]}}return null};
 
 /* Promoções mexem no preço de verdade */
 const PROMO=[{id:1,t:'Tarde com desconto',txt:'Segunda a quinta, das 13h às 16h: 15% a menos em qualquer serviço.',dias:[1,2,3,4],h0:780,h1:960,desc:.15,on:true,usos:0},{id:2,t:'Dose dupla',txt:'Pai e filho no mesmo dia: 20% no corte infantil. Combine no balcão.',dias:[6],h0:540,h1:720,desc:0,on:false,usos:0}];
 const promoDe=(d,t)=>PROMO.find(p=>p.on&&p.desc&&p.dias.includes(wd(d))&&t>=p.h0&&t<p.h1);
 const cobre=(c,svs)=>{if(!c||!c.plano)return false;const ok=c.plano=='comp'?['corte','barba','combo']:['corte'];return svs.every(s=>ok.includes(s))};
-const precoDe=(svs,d,t,c)=>{const tb=tabela(svs);if(cobre(c,svs))return{tab:tb,val:0,plano:true};const p=promoDe(d,t);return p?{tab:tb,val:Math.round(tb*(1-p.desc)),promo:p}:{tab:tb,val:tb}};
+/* Presente do cliente: vale para um horário, até a data, e não soma com promoção (fica o menor preço). Cancelou, o presente volta. */
+const PRESG={},presDe=(c,d,menos)=>{const g=c&&PRESG[c.id];return g&&d<=g.ate&&!AGS.some(a=>a.pres&&a.cli==c.id&&a.id!=menos&&a.st!='cancelado')?g:null};
+const precoDe=(svs,d,t,c,menos)=>{const tb=tabela(svs);if(cobre(c,svs))return{tab:tb,val:0,plano:true};const p=promoDe(d,t),r=p?{tab:tb,val:Math.round(tb*(1-p.desc)),promo:p}:{tab:tb,val:tb},g=presDe(c,d,menos);if(!g)return r;if(g.tp=='mimo')return{...r,pres:g.txt};const v=Math.max(0,Math.round(g.tp=='pct'?tb*(1-g.v/100):tb-g.v));return v<r.val?{tab:tb,val:v,pres:g.txt}:r};
 
 /* ---------- Histórico gerado ---------- */
 const VENDAS=[],PLPG=[],H0=wd(0)==6?990:1050; /* horário de exemplo do Lucas */
@@ -105,10 +112,10 @@ const VENDAS=[],PLPG=[],H0=wd(0)==6?990:1050; /* horário de exemplo do Lucas */
  add({cli:3,bar:'rafa',svs:['corte'],d:0,ini:840,dur:45,valor:60,desc:0,gor:0,prods:[],st:'atendendo',orig:'app',pag:null});CLI[3]._px=26;
  let cheio=2;while(wd(cheio)!=6||!aberto(cheio))cheio++;
  const dow={1:.4,2:.46,3:.54,4:.62,5:.76,6:.84},hr={9:.8,10:.95,11:1,12:.95,13:.7,14:.62,15:.7,16:.9,17:1.12,18:1.2,19:1.1};
- const fila=()=>CLI.slice(1);
- for(let d=-120;d<=16;d++){if(!aberto(d))continue;
+ let gui=0;const fila=()=>gui?CLI.slice(NB):CLI.slice(1,NB);
+ const enche=()=>{for(let d=-120;d<=16;d++){if(!aberto(d))continue;
   const usados=new Set(doDia(d).map(a=>a.cli)),due=fila().filter(c=>c._px<=d&&!c._fim).sort((a,b)=>a._px-b._px);
-  for(const b of BR){const j=jornada(b.id,d);if(!j)continue;let t=j[0];
+  for(const b of BR){if((b.id=='gui')!=!!gui)continue;const j=jornada(b.id,d);if(!j)continue;let t=j[0];
    while(t<j[1]){
     if(t>=b.alm&&t<b.alm+60){t=b.alm+60;continue}
     const h=Math.floor(t/60),lot=d==cheio,p=lot?1:(dow[wd(d)]*(hr[h]||1))*(d>0?Math.max(.12,.8-d*.055):d==0&&t>AG?.62:1);
@@ -123,12 +130,19 @@ const VENDAS=[],PLPG=[],H0=wd(0)==6?990:1050; /* horário de exemplo do Lucas */
     if(st=='feito'){a.pag=um(['pix','pix','pix','credito','credito','debito','dinheiro']);if(rnd()<.17){const p=um(PR.slice(0,7).concat(PR[0],PR[0],PR[1]));a.prods.push([p.id,1,p.preco])}if(rnd()<.12)a.gor=um([5,10,10])}
     add(a);if(d>0)c._fut=1;c._px=d+Math.max(9,Math.round(c.int*(.8+rnd()*.45)));if(d<0&&rnd()<.022)c._fim=1;
     t+=dur;if(rnd()<.1&&!lot)t+=15}}
-  if(d<=0){const q=ent(0,2);for(let i=0;i<q;i++){const p=um(PR);VENDAS.push({id:'v'+_id++,d,min:d==0?ent(550,AG-10):ent(560,1060),cli:null,itens:[[p.id,1,p.preco]],pag:um(['pix','credito','dinheiro']),bar:null})}}}
+  if(d<=0&&!gui){const q=ent(0,2);for(let i=0;i<q;i++){const p=um(PR);VENDAS.push({id:'v'+_id++,d,min:d==0?ent(550,AG-10):ent(560,1060),cli:null,itens:[[p.id,1,p.preco]],pag:um(['pix','credito','dinheiro']),bar:null})}}}};enche();
  CLI.filter(c=>c.plano).forEach(c=>{for(let d=-120+c.pdia;d<=0;d+=30)if(d>=c.desde)PLPG.push({id:'g'+_id++,d,cli:c.id,plano:c.plano,val:pl(c.plano).preco,st:d>-9&&rnd()<.28?'atrasado':'pago'})});
+ const s0=_s;gui=1;_s=9907;enche();_s=s0;
 })();
 
 /* Contas da casa: repetem a cada 30 dias */
 const CT=[];[['Aluguel do ponto',4800,-12,'Espaço'],['Recepção (salário e encargos)',3100,-8,'Equipe'],['Impostos',2700,-5,'Impostos'],['Reposição de produtos',1900,-17,'Estoque'],['Energia',980,-10,'Espaço'],['Marketing',850,-20,'Marketing'],['Limpeza e toalhas',920,-3,'Espaço'],['Água e internet',410,-14,'Espaço'],['Manutenção das cadeiras',460,-23,'Espaço']].forEach(([n,v,d,cat])=>{for(let k=-3;k<=1;k++)CT.push({id:'c'+_id++,n,v,d:d+k*30,cat,pago:k<=0,dp:k<=0?d+k*30:null})});
+
+/* Confirmação automática: texto pronto pelo WhatsApp, nos dois planos. O dono escolhe quantas horas antes.
+   De noite não sai mensagem: o que cairia entre 21h e 8h sai às 20h do dia anterior ao horário. */
+const CF={on:true,h:3,txt:'Oi, {nome}! Seu horário é {dia} às {hora}, com {barbeiro}. Confirme ou mude aqui: {link}'},cfT=h=>h==1?'1 hora':h+' horas';
+const cfQ=a=>{let d=a.d,t=a.ini-CF.h*60,n=0;while(t<0){t+=1440;d--}if(t<480){d--;t=1200;n=1}else if(t>=1260){t=1200;n=1}return{d,t,n}};
+const cfMsg=a=>{const q=cfQ(a),v={nome:(a.para||cl(a.cli).n).split(' ')[0],dia:a.d==q.d?'hoje':a.d==q.d+1?'amanhã':'dia '+dma(a.d),hora:hh(a.ini),barbeiro:br(a.bar).c,servico:nomes(a.svs),link:'conqor.com.br/'+SLUG};return CF.txt.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m)};
 
 /* ---------- Contas ---------- */
 const memo=(f)=>{const m={};let v=0;return(...a)=>{if(v!=V){for(const k in m)delete m[k];v=V}const k=a.join('|');return k in m?m[k]:m[k]=f(...a)}};
@@ -164,7 +178,7 @@ const POSTS=[
  ['c:15','p4','Deixei crescer oito meses. Valeu a espera.','barba',25,58],['b:rafa','p3','Linha da barba feita no detalhe.','barba',27,51],
  ['b:caio','p7','Topete clássico com lateral limpa.','corte',30,72],['casa','p14','Ferramenta limpa, lâmina nova para cada pessoa. Sempre.',null,48,40],
  ['b:teo','p17','Fim de tarde na cadeira dois.','corte',51,33],['c:13','p6','Agora com risco. O Davi mandou bem.','corte',54,85],
- ['b:teo','p11','Finalização com spray seca e segura o dia todo.','cam',74,38],['b:davi','p12','Pente, tesoura e calma.','corte',78,47],
+ ['b:gui','p11','Finalização com spray seca e segura o dia todo.','corte',74,38],['b:davi','p12','Pente, tesoura e calma.','corte',78,47],
  ['c:3','p18','Horário das 9h, a loja vazia, café na mão.','corte',99,26],['b:rafa','p15','Máquina baixa e contorno marcado.','barba',122,55],
  ['casa','p16','Sábado cheio. Obrigado pela casa.',null,146,102],['b:caio','p1','Risca feita na navalha, do jeito antigo.','corte',170,61]
 ].map(([q,f,t,s,h,l],i)=>({id:'p'+i,q,f,t,s,h,l,eu:false,sal:false,bar:q[0]=='b'?q.slice(2):{2:'rafa',6:'davi',11:'davi',14:'teo'}[i]||null,com:[]}));
@@ -172,7 +186,7 @@ const POSTS=[
 const quem=q=>q=='casa'?{n:NOME,casa:1}:q[0]=='b'?{n:br(q.slice(2)).n,img:'a'+br(q.slice(2)).f,bar:q.slice(2),sel:1}:{n:cl(+q.slice(2)).n,img:cl(+q.slice(2)).f,ini:1,cli:+q.slice(2)};
 const STO=[
  {q:'casa',v:0,it:[{f:'hero',t:'Últimos horários de hoje',ag:1,h:1},{f:'t4',t:'Qual vem no próximo?',enq:['Barba cheia','Rosto limpo'],vt:[31,18],h:3}]},
- {q:'b:rafa',v:0,it:[{f:'t3',t:'Navalha afinada',ag:'rafa',h:2}]},{q:'b:davi',v:0,it:[{f:'t1',t:'Degradê ou tesoura?',enq:['Degradê','Tesoura'],vt:[44,21],h:4}]},{q:'b:caio',v:0,it:[{f:'t2',t:'Finalização do dia',ag:'caio',h:5}]},{q:'c:7',v:0,it:[{f:'corr',t:'Esperando a vez',h:6}]}];
+ {q:'b:rafa',v:0,it:[{f:'t3',t:'Navalha afinada',ag:'rafa',h:2}]},{q:'b:davi',v:0,it:[{f:'t1',t:'Degradê ou tesoura?',enq:['Degradê','Tesoura'],vt:[44,21],h:4}]},{q:'b:gui',v:0,it:[{f:'t2',t:'Finalização do dia',ag:'gui',h:5}]},{q:'c:7',v:0,it:[{f:'corr',t:'Esperando a vez',h:6}]}];
 
 /* ---------- Estado ---------- */
 const S={eu:null,fila:[],espera:[{cli:9,d:3,bar:'rafa'},{cli:14,d:3,bar:'any'}],reservas:[{id:'r1',cli:12,pid:'ole',ag:null,st:'separado'}],

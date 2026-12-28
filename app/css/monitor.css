@@ -42,3 +42,5 @@
 /* Aparelho com a rotação travada: o placar já aparece deitado, é só virar */
 @media(max-width:999px) and (orientation:portrait){.dt #mn{position:absolute;left:0;top:0;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
 @media(max-width:740px){.dt-l time{font-size:23px}.dt-l b{font-size:16px}.dt-l button{gap:8px;padding-left:8px;padding-right:6px}.dt-g h2{font-size:14px;gap:6px}}
+/* Sem logo enviada, o emblema do modo cadeira ficava sem tamanho */
+.dt-w>header .selo{width:max(34px,9cqh);height:max(34px,9cqh);flex:none}
