@@ -140,7 +140,7 @@ const CT=[];[['Aluguel do ponto',4800,-12,'Espaço'],['Recepção (salário e en
 
 /* Confirmação automática: texto pronto pelo WhatsApp, nos dois planos. O dono escolhe quantas horas antes.
    De noite não sai mensagem: o que cairia entre 21h e 8h sai às 20h do dia anterior ao horário. */
-const CF={on:true,h:3,txt:'Oi, {nome}! Seu horário é {dia} às {hora}, com {barbeiro}. Confirme ou mude aqui: {link}'},cfT=h=>h==1?'1 hora':h+' horas';
+const CF={on:true,h:6,txt:'Oi, {nome}! Seu horário é {dia} às {hora}, com {barbeiro}. Confirme ou mude aqui: {link}'},cfT=h=>h==1?'1 hora':h+' horas';
 const cfQ=a=>{let d=a.d,t=a.ini-CF.h*60,n=0;while(t<0){t+=1440;d--}if(t<480){d--;t=1200;n=1}else if(t>=1260){t=1200;n=1}return{d,t,n}};
 const cfMsg=a=>{const q=cfQ(a),v={nome:(a.para||cl(a.cli).n).split(' ')[0],dia:a.d==q.d?'hoje':a.d==q.d+1?'amanhã':'dia '+dma(a.d),hora:hh(a.ini),barbeiro:br(a.bar).c,servico:nomes(a.svs),link:'conqor.com.br/'+SLUG};return CF.txt.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m)};
 
