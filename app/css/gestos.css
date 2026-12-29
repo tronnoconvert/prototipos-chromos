@@ -20,8 +20,7 @@ html,body{touch-action:pan-x pan-y}
 #tela dl>div:has(.end-b){align-items:center}
 /* Sacudir para misturar as caixinhas */
 .jg-s{position:absolute;left:18px;right:18px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:7;display:grid;justify-items:center}.jg-s .bt{min-height:54px;padding:0 28px;font-size:17px;background:var(--marca,var(--pt));color:var(--marca-t,#171208)}.jg-s .so{min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px;color:var(--cd2d2d7)}
-.jg .cb{transition:translate .09s linear}.jg.mix .cb{animation:tomba .52s linear infinite}@keyframes tomba{to{transform:rotateX(336deg) rotateY(394deg)}}.jg.mix .jc:nth-child(2) .cb{animation-duration:.44s;animation-direction:reverse}
-.jg.pousa:not(.esc) .cb{animation:pousa .55s cubic-bezier(.2,.8,.3,1),boia 3.2s .55s ease-in-out infinite}@keyframes pousa{0%{transform:translateY(-70px) rotateX(-60deg) rotateY(-120deg)}55%{transform:translateY(8px) rotateX(-20deg) rotateY(40deg)}75%{transform:translateY(-6px) rotateX(-25deg) rotateY(32deg)}100%{transform:translateY(5px) rotateX(-24deg) rotateY(28deg)}}
+.jg.mix .jc{transition:none;will-change:transform}.jg.mix .cb{animation:none}.jg.mix .sb{opacity:0}.jg.mix .jg-p{z-index:6}.jg.mix .jg-t{opacity:.5;transition:opacity .4s}.sb{transition:opacity .3s}
 /* Tela presa: no iPhone, aberta pelo ícone, a página inteira subia e sobrava uma faixa preta embaixo. Quem rola é só #tela */
 @media(pointer:coarse){html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}}
 /* Agenda de 3 dias: o trabalho escolhido aparece em todos os jeitos */

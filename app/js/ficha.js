@@ -2,7 +2,7 @@
 /* FICHA: tudo que muda de uma barbearia para outra. O resto do aplicativo é igual para todas.
    A ficha vem do arquivo barbearia.js de cada barbearia ou da prévia do painel (window.name). */
 const FICHA=(()=>{
- const base={slug:'modelo',nome:'Sua Barbearia',completo:'',da:'',dono:'dono',art:'o',cor:'#c4f02e',tema:'escuro',logo:'',marca:'',logoFundo:'',funcoes:{},servicos:{},equipe:{}};
+ const base={slug:'modelo',nome:'Sua Barbearia',completo:'',da:'',dono:'dono',art:'o',cor:'#c4f02e',tema:'escuro',logo:'',marca:'',fotoDono:'',logoFundo:'',funcoes:{},servicos:{},equipe:{}};
  let f=window.BARBEARIA||{},previa=false;
  if(!window.BARBEARIA)try{const n=JSON.parse(window.name||'0');if(n&&n.conqor===1){f=n;previa=true}}catch{}
  const r={...base,...f},t=(v,m)=>String(v??'').replace(/[<>&"`]/g,'').trim().slice(0,m);
@@ -11,7 +11,7 @@ const FICHA=(()=>{
  r.completo=t(r.completo,40)||(/barbearia|barber|sal[aã]o|est[uú]dio/i.test(r.nome)?r.nome:'Barbearia '+r.nome);
  r.da=t(r.da,44)||(/^(sal|est)/i.test(r.completo)?'do ':'da ')+r.completo;
  if(!/^#[0-9a-f]{6}$/i.test(r.cor))r.cor=base.cor;if(r.tema!='claro')r.tema='escuro';
- for(const k of['logo','marca'])if(previa?!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(r[k]):/[<>"`]/.test(r[k]))r[k]='';
+ for(const k of['logo','marca','fotoDono'])if(previa?!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(r[k]):/[<>"`]/.test(r[k]))r[k]='';
  if(previa){r.servicos={};r.equipe={}}r.emb=previa&&f.emb===1;return r})();
 const SLUG=FICHA.slug,NOME=FICHA.nome,NOMEC=FICHA.completo,NOMEM=NOME.toUpperCase(),DA=FICHA.da;
 const DONO=FICHA.dono[0].toUpperCase()+FICHA.dono.slice(1),ODONO=FICHA.art+' '+FICHA.dono,ODONOC=ODONO[0].toUpperCase()+ODONO.slice(1),ELE=FICHA.art=='a'?'ela':'ele',ELEC=FICHA.art=='a'?'Ela':'Ele';

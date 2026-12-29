@@ -3,7 +3,7 @@
 const A={modo:'cliente',pilha:[{t:'inicio'}],folha:null,cheia:null,B:null,entrar:null,vista:'fone'};
 const T={},X={},eu=()=>S.eu==null?null:cl(S.eu);
 const topo=()=>A.pilha[A.pilha.length-1];
-const im=(f,alt='',c='',x='')=>`<img src="${f.startsWith('data:')||f.startsWith('blob:')?f:RAIZ+'img/'+f+'.webp'}" alt="${esc(alt)}" class="${c}" ${x} draggable="false">`;
+const im=(f,alt='',c='',x='')=>`<img src="${f=='dono'&&FICHA.fotoDono?FICHA.fotoDono:f.startsWith('data:')||f.startsWith('blob:')?f:RAIZ+'img/'+f+'.webp'}" alt="${esc(alt)}" class="${c}" ${x} draggable="false">`;
 const inic=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('');
 const av=(o,c='')=>o.casa?`<span class="av casa ${c}">${LOGO()}</span>`:o.img?`<span class="av ${c}">${im(o.img,'')}</span>`:`<span class="av ini ${c}">${esc(inic(o.n))}</span>`;
 const avB=(b,c='')=>av({img:'a'+br(b).f,n:br(b).n},c),avC=(c,k='')=>av({img:c.f,n:c.n},k);

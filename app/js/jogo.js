@@ -1,7 +1,7 @@
 'use strict';
 /* Jogo do Conqor: presente das 3 caixinhas, jornada com missões e convite para a IA.
    Regra: o presente é escolhido antes e é o mesmo nas três caixinhas. Não há sorteio: não escrever "sorteio", "sorte" nem "chance" na tela.
-   Ordem: sacudir o celular, as caixinhas se misturam e param em pé, a pessoa escolhe uma e abre com 3 toques.
+   Ordem: sacudir o celular, as caixinhas batem nas bordas como dados, perdem força e param em pé, a pessoa escolhe uma e abre com 3 toques.
    Valores e prazos marcados como exemplo ainda dependem do dono do Conqor. */
 Object.assign(IC,{raio:'<path d="M13 3 5 13.500h6L10 21l9-11h-6.500z"/>',ajud:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500h.01"/>'});
 Object.assign(OURO,{iaup:OURO.assist,pres:OURO.indica,ajuda:'<circle class="f" cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="11"/><path class="c" d="M12.500 13a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.100-1.500 2.300M16 22h.01"/>'});
@@ -21,7 +21,7 @@ function poeIA(on){on=!!on;if(tem('ia')==on)return;FICHA.funcoes={...FICHA.funco
 let JO=null;
 const cubo=()=>`<span class="cb"><i class="s"></i><i class="fr"></i><i class="fd"></i><i class="fe"></i><i class="ft"></i><i class="lz"></i><span class="tp"><i class="fr"></i><i class="fd"></i><i class="fe"></i><i class="ft"></i><i class="cm"></i><i class="lc a"></i><i class="lc b"></i></span></span>`;
 /* o: {t,sub,pr,txt,nota,ok:[acao,texto],dep} */
-function presente(o){$("#aviso").innerHTML="";JO={...o,e:null,n:0,f:'sacode'};A.aoFechar=()=>{jgOuve(0);if(JO)cancelAnimationFrame(JO.raf);JO=null};
+function presente(o){$("#aviso").innerHTML="";JO={...o,e:null,n:0,f:'sacode'};A.aoFechar=()=>{jgOuve(0);if(JO){cancelAnimationFrame(JO.raf);cancelAnimationFrame(JO.anda)}JO=null};
  cheia(()=>`<div class="jg"><div class="jg-l" aria-hidden="true"></div><canvas class="jg-c" aria-hidden="true"></canvas><header><button class="ib" data-a="fechaCheia" aria-label="Fechar e abrir depois">${I('x')}</button></header><div class="jg-t" role="status" aria-live="polite"><h1>${o.t}</h1><p>${jgFrase()}</p></div><div class="jg-p">${[0,1,2].map(i=>`<button class="jc c${i}" data-a="jgToca:${i}" aria-label="Caixinha ${i+1}">${cubo()}<span class="sb"></span></button>`).join('')}</div><div class="jg-b" aria-hidden="true"><i></i><i></i><i></i></div><div class="jg-r" hidden></div><div class="jg-s">${jgBt()}</div><p class="jg-n"></p></div>`,'c-jg');if(jgSensor()=='livre')jgOuve(1)}
 /* ---------- Sacudir para misturar ---------- */
 /* pede: iPhone só libera o sensor depois de um toque. livre: Android já sente. sem: computador ou celular sem sensor */
@@ -31,18 +31,34 @@ const jgFrase=()=>jgSensor()=='sem'?'Misture as caixinhas e escolha uma.':'Sacud
 const jgBt=()=>({pede:bt('jgPede','Começar','pri'),livre:'<button class="so" data-a="jgMistura">Misturar sem sacudir</button>',sem:bt('jgMistura','Misturar as caixinhas','pri')})[jgSensor()];
 X.jgPede=async()=>{const o=JO;let r='denied';try{r=await DeviceMotionEvent.requestPermission()}catch{}if(!JO||JO!==o||o.f!='sacode')return;if(r!='granted')return X.jgMistura();jgOk=true;jgOuve(1);$('.jg-t').innerHTML='<h1>Agora sacuda</h1><p>As caixinhas se mexem junto com o celular.</p>';$('.jg-s').innerHTML=jgBt()};
 let jgV=null;
-function jgMove(e){if(!JO||JO.f!='sacode')return;const a=e.acceleration,g=e.accelerationIncludingGravity,b=a&&a.x!=null?a:g;if(!b)return;
- const v=[b.x||0,b.y||0,b.z||0],u=jgV||v,d=Math.hypot(v[0]-u[0],v[1]-u[1],v[2]-u[2]),t=Date.now();jgV=v;
- const c=$$('.jc .cb');if(d>3)c.forEach((x,k)=>{x.style.translate=`${Math.max(-16,Math.min(16,(v[0]||0)*(k-1||1)*.9))}px ${Math.max(-22,Math.min(10,-d))}px`});else c.forEach(x=>x.style.translate='');
- if(d>11){JO.sac=(JO.sac||[]).filter(x=>t-x<1500);if(t-(JO.sac.at(-1)||0)>70)JO.sac.push(t);if(JO.sac.length>=4)X.jgMistura()}}
+/* As três caixinhas como dados num copo: o sacudir empurra, elas batem nas bordas da tela e umas nas outras, perdem força e param em pé */
+function jgMove(e){const o=JO;if(!o||o.f!='sacode'&&o.f!='mistura')return;const a=e.acceleration,g=e.accelerationIncludingGravity,b=a&&a.x!=null?a:g;if(!b)return;
+ const v=[b.x||0,b.y||0,b.z||0],u=jgV||v,dx=v[0]-u[0],dy=v[1]-u[1],dz=v[2]-u[2],d=Math.hypot(dx,dy,dz),t=Date.now();jgV=v;if(d<7)return;
+ if(o.f=='sacode'){if(t-(o.sac?.at(-1)||0)<70)return;o.sac=(o.sac||[]).filter(x=>t-x<1200);o.sac.push(t);if(o.sac.length<2)return;jgSolta()}
+ jgEmpurra(dx*26,-dy*30-dz*8)}
 function jgOuve(on){removeEventListener('devicemotion',jgMove);jgV=null;if(on)addEventListener('devicemotion',jgMove)}
-/* Quatro trocas de lugar, girando. No fim a ordem mudou de verdade e as três param em pé */
-X.jgMistura=()=>{if(!JO||JO.f!='sacode')return;const o=JO,r=$('.jg'),p=$('.jg-p',r),b=$$('.jc',r);o.f='mistura';jgOuve(0);navigator.vibrate?.([40,50,40,50,60]);$('.jg-s',r).innerHTML='';$('.jg-t',r).innerHTML='<h1>Misturando</h1><p>Fique de olho.</p>';b.forEach(x=>$('.cb',x).style.translate='');
- const emb=a=>{const n=[...a];do{for(let i=2;i;i--){const k=Math.floor(Math.random()*(i+1));[n[i],n[k]]=[n[k],n[i]]}}while(n.every((x,i)=>x==a[i]));return n};
- const L=[[0,1,2]];for(let i=0;i<5;i++)L.push(emb(L.at(-1)));if(L[5].every((x,i)=>x==i))L[5]=emb(L[5]);
- const fim=()=>{if(JO!==o)return;const u=L.at(-1);b.map((x,i)=>[u[i],x]).sort((a,c)=>a[0]-c[0]).forEach(([,x],k)=>{p.append(x);x.dataset.a='jgToca:'+k;x.setAttribute('aria-label',`Caixinha ${k+1}`);x.getAnimations().forEach(a=>a.id=='mix'&&a.cancel())});r.classList.remove('mix');r.classList.add('pousa');o.f='escolhe';navigator.vibrate?.(30);$('.jg-t',r).innerHTML='<h1>Escolha uma caixinha</h1><p>Toque na que você quiser.</p>'};
- if(REDUZ)return fim();
- r.classList.add('mix');b.forEach((x,i)=>{const w=x.offsetWidth,k=[];L.forEach((a,j)=>{const X0=(a[i]-i)*w;if(j){const A0=(L[j-1][i]-i)*w,fr=a[i]>L[j-1][i]?1:a[i]<L[j-1][i]?-1:0;k.push({transform:`translate(${(A0+X0)/2}px,${fr?fr*46:-34}px) scale(${1+fr*.2})`,zIndex:fr+2,offset:(j-.5)/5})}k.push({transform:`translate(${X0}px,0) scale(1)`,zIndex:2,offset:j/5})});k.sort((a,c)=>a.offset-c.offset);const a=x.animate(k,{duration:2600,easing:'linear',fill:'forwards'});a.id='mix';if(!i)a.onfinish=fim})};
+/* Empurrão: cada caixinha recebe um pouco diferente, senão andariam juntas */
+function jgEmpurra(x,y){const F=JO?.fis;if(!F||F.pousa)return;F.ult=performance.now();for(const c of F.c){c.vx+=x*(.6+Math.random()*.8)+(Math.random()-.5)*160;c.vy+=y*(.6+Math.random()*.8)+(Math.random()-.5)*160;c.wx+=(Math.random()-.5)*420;c.wy+=(Math.random()-.5)*420;c.wz+=(Math.random()-.5)*300}}
+function jgSolta(){const o=JO,r=$('.jg'),b=$$('.jc',r),R=r.getBoundingClientRect(),k=r.offsetWidth?R.width/r.offsetWidth:1;o.f='mistura';$('.jg-s',r).innerHTML='';$('.jg-t',r).innerHTML='<h1>Sacudindo</h1><p>Quando parar, elas param também.</p>';
+ if(REDUZ)return jgFim([0,1,2]);
+ r.classList.add('mix');const c=b.map((el,i)=>{const q=el.getBoundingClientRect(),m=$('.cb',el).offsetWidth*.72,cx=(q.left+q.width/2-R.left)/k,cy=(q.top+q.height/2-R.top)/k;return{el,cb:$('.cb',el),i,m,cx,cy,x:0,y:0,vx:0,vy:0,rx:-24,ry:34,rz:0,wx:0,wy:0,wz:0,bate:0}});
+ const F=o.fis={c,L:r.offsetWidth,A:r.offsetHeight,t0:performance.now(),ult:performance.now(),ant:performance.now()};
+ const passo=t=>{if(JO!==o||!r.isConnected)return;const dt=Math.min(.032,(t-F.ant)/1000);F.ant=t;const calmo=(t-F.ult)/1000,velho=(t-F.t0)/1000;
+  if(!F.pousa){const at=Math.exp(-dt*(calmo<.35?.35:1.7+Math.min(2,calmo*.7)));let vm=0;
+   for(const c of F.c){const v=Math.hypot(c.vx,c.vy),lim=780;if(v>lim){c.vx*=lim/v;c.vy*=lim/v}c.x+=c.vx*dt;c.y+=c.vy*dt;
+    const bt=(e,p,n,mi,ma,ve)=>{const q=c[p]+n;if(q<mi||q>ma){const f=Math.abs(c[ve]);c[p]=(q<mi?mi:ma)-n;c[ve]*=-.8;c.wz+=(p=='x'?c.vy:-c.vx)*.5;c.wx+=(Math.random()-.5)*f*.7;c.wy+=(Math.random()-.5)*f*.7;if(f>130){c.bate=1;c.eixo=p;if(t-(F.vib||0)>70){F.vib=t;navigator.vibrate?.(Math.min(22,6+f/50))}}}};
+    bt(0,'x',c.cx,c.m,F.L-c.m,'vx');bt(0,'y',c.cy,c.m+8,F.A-c.m-6,'vy');
+    c.vx*=at;c.vy*=at;c.rx+=c.wx*dt;c.ry+=c.wy*dt;c.rz+=c.wz*dt;const aw=Math.exp(-dt*(calmo<.35?.8:2.1));c.wx*=aw;c.wy*=aw;c.wz*=aw;c.bate=Math.max(0,c.bate-dt*5.5);vm=Math.max(vm,Math.hypot(c.vx,c.vy))}
+   for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const a=F.c[i],b=F.c[j],dx=b.cx+b.x-a.cx-a.x,dy=b.cy+b.y-a.cy-a.y,d=Math.hypot(dx,dy)||1,m=(a.m+b.m)*.94;if(d<m){const nx=dx/d,ny=dy/d,s=(m-d)/2,p=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;a.x-=nx*s;a.y-=ny*s;b.x+=nx*s;b.y+=ny*s;if(p>0){const q=p*.9;a.vx-=q*nx;a.vy-=q*ny;b.vx+=q*nx;b.vy+=q*ny;a.wy-=q*.6;b.wy+=q*.6}}}
+   if(velho>1.9&&calmo>.5&&vm<62||velho>9){const w=F.c[1].cx-F.c[0].cx,ord=[...F.c].sort((a,b)=>a.cx+a.x-b.cx-b.x);ord.forEach((c,k)=>{c.k=k;c.de=[c.x,c.y,c.rx,c.ry,c.rz];const pr=(v,a)=>a+Math.round((v-a)/360)*360;c.pa=[(k-c.i)*w,0,pr(c.rx,-24),pr(c.ry,34),pr(c.rz,0)]});F.pousa=t;jgOuve(0)}}
+  else{const q=Math.min(1,(t-F.pousa)/760),e=1-Math.pow(1-q,3),pulo=Math.sin(Math.min(1,q)*Math.PI)*-26*(1-q);F.c.forEach(c=>{[c.x,c.y,c.rx,c.ry,c.rz]=c.de.map((v,n)=>v+(c.pa[n]-v)*e);c.y+=pulo});if(q>=1)return jgFim([0,1,2].map(i=>F.c[i].k))}
+  for(const c of F.c){const a=c.bate*.13;c.el.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) scale(${c.eixo=='x'?1-a:1+a*.6},${c.eixo=='x'?1+a*.6:1-a})`;c.cb.style.transform=`rotateX(${c.rx.toFixed(1)}deg) rotateY(${c.ry.toFixed(1)}deg) rotateZ(${c.rz.toFixed(1)}deg)`}
+  o.anda=requestAnimationFrame(passo)};
+ o.anda=requestAnimationFrame(passo)}
+/* u[i] = lugar em que a caixinha i parou */
+function jgFim(u){const o=JO,r=$('.jg');if(!o||!r)return;const p=$('.jg-p',r),b=$$('.jc',r);jgOuve(0);o.fis=null;b.forEach(x=>{x.style.transition='none';x.style.transform='';$('.cb',x).style.transform=''});b.map((x,i)=>[u[i],x]).sort((a,c)=>a[0]-c[0]).forEach(([,x],k)=>{p.append(x);x.dataset.a='jgToca:'+k;x.setAttribute('aria-label',`Caixinha ${k+1}`)});void p.offsetWidth;b.forEach(x=>x.style.transition='');r.classList.remove('mix');o.f='escolhe';navigator.vibrate?.(30);$('.jg-t',r).innerHTML='<h1>Escolha uma caixinha</h1><p>Toque na que você quiser.</p>'}
+/* Sem sensor: o próprio aplicativo sacode por um instante */
+X.jgMistura=()=>{const o=JO;if(!o||o.f!='sacode')return;jgSolta();let n=0;const t=setInterval(()=>{if(JO!==o||o.f!='mistura'||++n>13)return clearInterval(t);const a=n%2?1:-1;jgEmpurra(a*(230+Math.random()*190),(Math.random()<.5?-1:1)*(250+Math.random()*230))},130)};
 X.jgToca=i=>{if(JO?.f=='sacode')return jgSensor()=='pede'?X.jgPede():X.jgMistura();if(!JO||JO.f!='escolhe'||JO.n>=3)return;i=+i;const r=$('.jg'),b=$$('.jc',r),me=b[i];
  if(JO.e==null){JO.e=i;r.classList.add('esc');b.forEach((x,k)=>{if(k!=i){x.classList.add('fora');x.disabled=true}});me.style.setProperty('--dx',(1-i)*100+'%');$('.jg-t',r).innerHTML=`<h1>Boa escolha</h1><p>${REDUZ?'Toque de novo para abrir.':'Toque nela 3 vezes para abrir.'}</p>`;if(REDUZ)JO.n=2;return}
  JO.n++;navigator.vibrate?.(JO.n<3?18:[30,40,60]);$$('.jg-b i',r).forEach((x,k)=>x.classList.toggle('on',k<JO.n));

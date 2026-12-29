@@ -11,6 +11,7 @@ window.BARBEARIA={
  tema:'escuro',
  logo:p+'logo.webp',
  marca:p+'marca.webp',
+ fotoDono:p+'dono.webp',
  simbolo:'<path d="M37 11A18.3 18.3 0 1 0 37 37" stroke-width="4"/><path d="M20 12V36M33.5 17V32M20 25H33.5" stroke-width="2.8"/>',   // desenho nas embalagens: só dela
  logoFundo:'escuro',   // a logo é prata: no tema claro ela ganha um fundo preto
  funcoes:{ia:true,comunidade:true,produtos:true,monitor:true,cadeira:true},
