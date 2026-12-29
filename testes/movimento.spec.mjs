@@ -150,8 +150,10 @@ test('arrastada até fora pelo dedo não sai de novo',async({page})=>{
 test('aviso sai suave e o seguinte entra sem duplicar',async({page})=>{
   await page.clock.install();await abre(page);
   await page.evaluate(()=>avisa('Um'));
+  /* Conta no instante em que a cópia nasce: a saída dura 180 ms e uma máquina lenta chegaria depois */
+  await page.evaluate(()=>{window.foto=null;new MutationObserver(()=>{if(!window.foto&&document.querySelector('#aviso .saindo'))window.foto={c:document.querySelectorAll('#aviso .saindo').length,vivos:document.querySelectorAll('#aviso .tst:not(.saindo)').length,un:A.un}}).observe(document.querySelector('#aviso'),{childList:true,subtree:true})});
   await page.clock.runFor(3600);
-  const r=await page.evaluate(()=>({c:document.querySelectorAll('#aviso .saindo').length,vivos:document.querySelectorAll('#aviso .tst:not(.saindo)').length,un:A.un}));
+  const r=await page.evaluate(()=>window.foto);
   expect(r).toEqual({c:1,vivos:0,un:null});
   await page.evaluate(()=>avisa('Dois'));
   await expect(page.locator('#aviso .tst')).toHaveCount(1);
