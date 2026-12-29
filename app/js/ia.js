@@ -32,7 +32,7 @@ function iaAbre(c){const a=S.eu!=null&&ficha(S.eu).fut[0];
  if(a&&a.d<=AMN&&a.conf!==1){c.e={k:'conf',id:a.id};c.m.push({t:convite(a)});c.op=['Confirmo','Preciso mudar','Não vou conseguir']}
  else{c.m.push({t:`${S.eu!=null?'Oi, '+pnome(eu())+'.':'Oi.'} Sou a assistente ${DA}. Marco, mudo ou cancelo horário e tiro dúvidas. O que você precisa?`});c.op=INI}}
 function iaOuve(t){t=t.trim();if(!t)return;const c=iaC();if(c.dig)return;c.m.push({eu:1,t});c.op=[];iaPensa(c,limpa(t),t)}
-X.iaOp=i=>{const o=iaC().op[+i];if(o)iaOuve(o)};
+X.iaOp=i=>{const o=iaC().op[+i];if(/^Como chegar/.test(o))return X.comoChegar();if(o)iaOuve(o)};
 window.PF.iaManda=()=>{const i=$('#ia-t'),v=i.value;i.value='';iaOuve(v)};
 
 /* ---------- Entender o que a pessoa escreveu ---------- */
@@ -49,7 +49,7 @@ const SIM=/^(sim|s|ss|vou|confirm\w*|ok|pode|claro|beleza|blz|fechado|isso|com c
 function iaPensa(c,q,t){const e=c.e;
  if(q.includes(limpa(FICHA.dono))||/humano|atendente|falar com alguem|pessoa de verdade/.test(q)){c.e=null;eco(`${S.eu!=null?pnome(eu()):'Um visitante'} quer falar com você`,'msg','assist');return iaDiz(c,'Certo. Avisei '+ODONO+', ele chama você por aqui.',INI)}
  if(/quanto|preco|valor|custa/.test(q)){const s=leServ(q),f=leFora(q);if(f)return iaDiz(c,`${f} não está disponível agora. Quer ver os outros preços?`,['Quanto custa?','Marcar horário']);return iaDiz(c,s?`${sv(s[0]).n} custa ${brl(sv(s[0]).preco)} e leva ${durT(sv(s[0]).dur)}.`:SV.filter(s=>s.on).map(s=>`${s.n}: ${brl(s.preco)}`).join('\n'),['Marcar horário','Ver meus horários'])}
- if(/endereco|onde fica|localiza/.test(q))return iaDiz(c,`Ficamos em: ${S.textos.end}.`,INI);
+ if(/endereco|onde fica|localiza|como cheg/.test(q))return iaDiz(c,`Ficamos em: ${S.textos.end}.`,['Como chegar?',...INI]);
  if(/que horas (abre|fecha)|funcionamento|abre (no|hoje|aos)/.test(q))return iaDiz(c,'De segunda a sexta, das 9h às 20h. Sábado, das 9h às 18h. Domingo fechado.',INI);
  if(/meus horarios|meu horario/.test(q)&&!e){const f=S.eu!=null?ficha(S.eu).fut:[];return iaDiz(c,f.length?f.map(a=>`${diaT(a.d)}, ${hh(a.ini)}: ${nomes(a.svs)} com ${br(a.bar).c}`).join('\n'):'Você não tem horário marcado. Quer marcar?',f.length?['Mudar horário','Cancelar horário','Marcar outro']:['Marcar horário'])}
  if(e&&e.k=='conf'){const a=ag(e.id);if(!a||a.st!='ok')c.e=null;else{

@@ -1,0 +1,24 @@
+/* Gestos. Entra depois de inteira.css */
+#puxa{position:absolute;left:0;right:0;margin:auto;top:10px;z-index:2;width:44px;height:44px;display:grid;place-items:center;pointer-events:none}
+#puxa svg{width:30px;height:30px;transform:rotate(-90deg)}
+#puxa circle{fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round;stroke-dasharray:var(--p,0) 100}
+#puxa.ok circle{stroke:var(--ptx)}
+#puxa.gira svg{animation:gpux .7s linear infinite}
+#puxa.gira circle{stroke-dasharray:70 100}
+@keyframes gpux{to{transform:rotate(270deg)}}
+.zfoto{z-index:12;position:relative;overflow:visible!important}
+.st-seg .st-t{opacity:0;transition:opacity .2s}
+.c-st,.c-st *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* Perfil do barbeiro: só o próximo horário livre, sem nota nem avaliação */
+.bp-v{padding:14px 18px 2px;color:var(--sub);font-size:16px}.bp-v b{font-weight:600;color:var(--ptx)}
+/* Sem zoom com dois dedos nem com dois toques. Letra de 16 px nos campos: abaixo disso o iPhone aumenta a tela sozinho */
+html,body{touch-action:pan-x pan-y}
+@media(pointer:coarse){input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]),textarea,select{font-size:max(16px,1em)}}
+/* Como chegar */
+.end-t{font-size:16px;color:var(--lume)}.end-l{display:grid}.end-l>*{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;border-top:1px solid var(--ln);color:var(--lume);text-decoration:none;text-align:left;font-size:16.5px}.end-l>:first-child{border:0}.end-l b{flex:1;font-weight:600}.end-l svg:first-child{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.end-l .end-g{color:#ea4335}.end-l .end-w{color:#33ccff}.end-l .end-c{color:var(--ptx)}[data-tema=claro] .end-l .end-w{color:#0a86b3}[data-tema=claro] .end-l .end-g{color:#c5221f}.end-l>*:active{opacity:.6}
+.end-b{color:inherit;text-align:right;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+#tela dl>div:has(.end-b){align-items:center}
+/* Sacudir para misturar as caixinhas */
+.jg-s{position:absolute;left:18px;right:18px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:7;display:grid;justify-items:center}.jg-s .bt{min-height:54px;padding:0 28px;font-size:17px;background:var(--marca,var(--pt));color:var(--marca-t,#171208)}.jg-s .so{min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px;color:var(--cd2d2d7)}
+.jg .cb{transition:translate .09s linear}.jg.mix .cb{animation:tomba .52s linear infinite}@keyframes tomba{to{transform:rotateX(336deg) rotateY(394deg)}}.jg.mix .jc:nth-child(2) .cb{animation-duration:.44s;animation-direction:reverse}
+.jg.pousa:not(.esc) .cb{animation:pousa .55s cubic-bezier(.2,.8,.3,1),boia 3.2s .55s ease-in-out infinite}@keyframes pousa{0%{transform:translateY(-70px) rotateX(-60deg) rotateY(-120deg)}55%{transform:translateY(8px) rotateX(-20deg) rotateY(40deg)}75%{transform:translateY(-6px) rotateX(-25deg) rotateY(32deg)}100%{transform:translateY(5px) rotateX(-24deg) rotateY(28deg)}}
