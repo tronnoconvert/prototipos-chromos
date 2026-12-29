@@ -18,5 +18,6 @@ window.BARBEARIA={
  servicos:{},          // exemplo: corte:{preco:60}
  barbeiros:1,          // trabalha sozinho: a agenda mostra os dias da semana
  donoAtende:true,      // o dono é o barbeiro da casa: nome e foto dele na agenda
+ mensalidade:{faltam:5,link:''},   // EXEMPLO: aviso vermelho na tela do dono. Tire a linha para sumir
  equipe:{}             // exemplo: rafa:{n:'Rafa Nunes',c:'Rafa'}
 }}
