@@ -35,4 +35,6 @@ const CORM=corM('#cba75f');
 const LETRA=(NOME.replace(/^(barbearia|barber|sal[aã]o|est[uú]dio|a|o)\s+/i,'')[0]||'B').toUpperCase();
 const SELO=c=>`<svg class="${c} selo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.500" fill="#0d0d0e"/><circle cx="24" cy="24" r="20.500" fill="none" stroke="#c9c9cf" stroke-width="1.600"/><text x="24" y="24.500" text-anchor="middle" dominant-baseline="central" font-family="Jost,Futura,sans-serif" font-weight="600" font-size="23" fill="${CORM}">${LETRA}</text></svg>`;
 {const h=document.documentElement,sem=['ia','comunidade','produtos','monitor','cadeira'].filter(k=>!tem(k));if(sem.length)h.dataset.sem=sem.join(' ');if(FICHA.logoFundo)h.dataset.logo=FICHA.logoFundo;if(FICHA.emb)h.classList.add('emb');
+ /* O tema entra antes do primeiro desenho, para o esqueleto da abertura não piscar escuro. app.js confirma depois */
+ {let t;try{t=!FICHA.emb&&localStorage.getItem(SLUG+'-tema')}catch{}h.dataset.tema=(t||FICHA.tema)=='claro'?'claro':'escuro'}
  document.title=NOMEC+' protótipo'}

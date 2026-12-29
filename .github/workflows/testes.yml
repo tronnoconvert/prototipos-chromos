@@ -1,0 +1,48 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  issue:
+    name: O pedido cita uma Issue
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Procurar o número da Issue no texto do pedido
+        env:
+          CORPO: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s\n' "$CORPO" | grep -Eq '(^|[^&[:alnum:]_])#[0-9]+([^[:alnum:]_]|$)|github\.com/[^/[:space:]]+/[^/[:space:]]+/issues/[0-9]+'; then
+            echo "Issue encontrada."
+          else
+            echo "::error::Escreva no texto do pedido a Issue que ele resolve, por exemplo: Resolve #12"
+            exit 1
+          fi
+
+  testes:
+    name: Conferência e telas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run telas

@@ -47,7 +47,7 @@ const czHs=(()=>{const l=[];for(let m=360;m<1440;m+=30)l.push([m,czH(m)]);return
 const czSw=(a,on,n)=>czB(a,'<i></i>','si-l',`role="switch" aria-checked="${!!on}" aria-label="${esc(n)}"`);
 const czMk=(a,on,t)=>czB(a,`<i>${on?I('check'):''}</i><span>${t}</span>`,'cz-m'+(on?' on':''),`aria-pressed="${!!on}"`);
 const czTx=h=>{const y=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*y[0]+.7152*y[1]+.0722*y[2]>.18?'#14100c':'#fff'};
-const czSelo=()=>CZ.logo?`<img src="${CZ.logo}" alt="Sua logo">`:`<b style="background:${CZ.cor};color:${czTx(CZ.cor)}">${esc((CZ.nome.replace(/^(barbearia|sal[aã]o|est[uú]dio)\s+/i,'')[0]||'B').toUpperCase())}</b>`;
+const czSelo=()=>CZ.logo?`<img src="${CZ.logo}" alt="Sua logo" decoding="sync" draggable="false">`:`<b style="background:${CZ.cor};color:${czTx(CZ.cor)}">${esc((CZ.nome.replace(/^(barbearia|sal[aã]o|est[uú]dio)\s+/i,'')[0]||'B').toUpperCase())}</b>`;
 const czVe=()=>`<div class="cz-v">${czSelo()}<span><b>${esc(CZ.nome||'Sua barbearia')}</b><small>Assim o cliente vê</small></span><em style="background:${CZ.cor};color:${czTx(CZ.cor)}">Marcar</em></div>`;
 
 /* ---------- Etapas ---------- */

@@ -23,7 +23,7 @@ let _qk='';
 function que(k){const e=$('#k-que');if(!e||k==_qk)return;_qk=k;const[t,x]=QUE[k];e.innerHTML=`<h1>${t}</h1><p>${x}</p>`;if(!REDUZ)e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.7,.3,1)'})}
 function palModos(){const h=MODOS.filter(m=>modVe(m[0])).map(([k,i,n,d])=>`<button data-a="modo:${k}" class="${MOD==k?'on':''} ${k=='monet'?'dq':''}">${I(i)}<span><b>${n}</b><small>${d}</small></span></button>`).join('');$('#k-modos').innerHTML=h;que(MOD);return h}
 X.verComo=()=>{const k=$('#kmenu');k.hidden=false;k.innerHTML=`<div class="km-f" data-a="fechaKm"></div><div class="km"><h2>Ver o app como</h2>${palModos()}<p>Protótipo navegável. Pessoas, preços e resultados são dados de exemplo.</p></div>`};
-X.fechaKm=()=>{$('#kmenu').hidden=true};
+X.fechaKm=()=>{const k=$('#kmenu');some(k);k.hidden=true};
 X.modo=k=>{semFotos(k=='vazia');if(k=='comia'){poeIA(1);k='dono'}if(k=='semia'||k=='ia')poeIA(k=='ia');X.fechaKm();fechaTudo();$('#painel').hidden=$('#monet').hidden=$('#monitor').hidden=true;MN.aberto=false;MN.pin='';MN.dt=0;apaga();$('#casa-fone').append($('#fone'));MOD=k;A.vista=k=='painel'?'painel':'fone';document.body.className='v-'+k;
  if(k=='painel'){$('#painel').hidden=false;pDes(1)}
  else if(k=='monet')monet(0);
