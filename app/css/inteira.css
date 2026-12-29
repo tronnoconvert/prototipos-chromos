@@ -15,3 +15,6 @@
 #inst{position:absolute;left:10px;right:10px;bottom:calc(108px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--lume);color:var(--bg);box-shadow:0 10px 30px #0007;max-width:440px;margin:auto}
 #inst[hidden]{display:none}#inst span{flex:1;font-size:14.5px;font-weight:600;line-height:1.25}#inst .bt{min-height:44px;background:var(--marca,var(--pt));color:var(--marca-t,#14100c);font-weight:600}#inst .x{width:44px;height:44px;display:grid;place-items:center;color:inherit}
 .in-p{list-style:none;margin:18px 0 6px;padding:0;display:grid;gap:4px}.in-p li{display:flex;gap:14px;align-items:center;min-height:56px;border-top:1px solid var(--ln);font-size:16px;line-height:1.35}.in-p li:first-child{border:0}.in-p svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--ptx);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* O convite nunca cobre o total e o botão Receber da venda */
+#fone:has(.vd-b) #inst{display:none}

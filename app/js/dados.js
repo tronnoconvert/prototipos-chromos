@@ -163,9 +163,9 @@ const feitos=(d0,d1,b)=>atend(d0,d1,b||'').filter(a=>a.st=='feito');
 /* Comissão, linha por linha. t é a porcentagem que valia quando foi feito: a guardada no item (tc) ou a atual do barbeiro.
    b.com vale para serviços e b.cp guarda a de cada produto; sem nada em b.cp, vale COMPROD. */
 const cpDe=(t,p)=>t.cp?.[p]??COMPROD;
-const comL=memo((b,d0,d1)=>{const x=br(b),L=[],poe=(d,tp,n,pid,q,base,tx)=>L.push({d,tp,t:n,pid,q,base,tx,val:base*tx}),prods=(d,l,t)=>l.forEach(([p,q,v])=>poe(d,'prod',pr(p).n,p,q,v*q,cpDe(t,p)));
- for(const a of feitos(d0,d1,b)){const t=a.tc||x;poe(a.d,a.plano?'plano':'serv',nomes(a.svs),'',1,a.plano?REFPLANO:a.valor-a.desc,t.com);prods(a.d,a.prods,t)}
- for(const v of VENDAS)if(v.bar==b&&v.d>=d0&&v.d<=d1)prods(v.d,v.itens,v.tc||x);return L});
+const comL=memo((b,d0,d1)=>{const x=br(b),L=[],poe=(d,tp,n,pid,q,base,tx,x)=>L.push({d,tp,t:n,pid,q,base,tx,val:base*tx,...x}),prods=(d,l,t,x)=>l.forEach(([p,q,v])=>poe(d,'prod',pr(p).n,p,q,v*q,cpDe(t,p),x));
+ for(const a of feitos(d0,d1,b)){const t=a.tc||x;poe(a.d,a.plano?'plano':'serv',nomes(a.svs),'',1,a.plano?REFPLANO:a.valor-a.desc,t.com,{min:a.ini,cli:a.cli,pag:a.plano?'':a.pag,dur:a.dur});prods(a.d,a.prods,t,{min:a.ini+a.dur,cli:a.cli,pag:a.pag})}
+ for(const v of VENDAS)if(v.bar==b&&v.d>=d0&&v.d<=d1)prods(v.d,v.itens,v.tc||x,{min:v.min,cli:v.cli,pag:v.pag});return L});
 const comis=(b,d0,d1)=>soma(comL(b,d0,d1),l=>l.val);
 /* Muda a porcentagem só daqui para a frente. Devolve a função que desfaz */
 const txMuda=(i,n)=>{const b=br(i),o={com:b.com,cp:b.cp},t={com:b.com,cp:{...b.cp}},m=[...AGS.filter(a=>a.bar==i&&a.st=='feito'&&!a.tc),...VENDAS.filter(v=>v.bar==i&&!v.tc)];m.forEach(a=>a.tc=t);Object.assign(b,n);return()=>{m.forEach(a=>delete a.tc);Object.assign(b,o)}};
