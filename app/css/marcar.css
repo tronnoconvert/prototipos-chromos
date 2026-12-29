@@ -25,3 +25,5 @@
 /* Data e períodos do dia na cor da barbearia; dias da semana sem risco embaixo */
 .h-dia,.per h3,.mk-h h3{color:var(--hj-num,var(--ptx))}[data-tema=claro] :is(.h-dia,.per h3,.mk-h h3){color:var(--ptx)}
 .s7-d button{border-bottom:0}
+/* Horários: só a hora, sem texto embaixo */
+.per .hr small,.mk-h small{display:none}.per .hr{display:grid;place-items:center}
