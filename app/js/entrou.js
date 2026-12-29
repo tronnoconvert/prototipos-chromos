@@ -9,7 +9,7 @@ const PECA={pix:'<rect x="-19" y="-19" width="38" height="38" rx="9" transform="
 const barb=()=>A.modo=='barbeiro',soma0=()=>barb()?comis(EU,0,0):fat(0,0).tot;
 let vez=0,tira,desde=0,depois_=null,missao=null;const guardaMissao=()=>{const m=$('#fone>.mf');if(m)missao=m.cloneNode(true)};
 /* Ao fechar, o aviso com Desfazer e o de missão feita aparecem inteiros: o tempo deles só começa agora */
-const fecha=quieto=>{vez++;clearTimeout(tira);const e=$('#entrou');if(!e||e.classList.contains('some'))return;e.classList.add('some');$$('#fone>.mf').forEach(m=>m.remove());if(!quieto){if(depois_)avisa(depois_.t,depois_.un);if(missao){const n=missao;$('#fone').append(n);setTimeout(()=>n.remove(),3200)}}depois_=missao=null;tira=setTimeout(()=>e.remove(),REDUZ?0:180)};
+const fecha=quieto=>{const e=$('#entrou');if(!e||e.classList.contains('some'))return;/* toque duplo: o segundo não pode cancelar a remoção */vez++;clearTimeout(tira);e.classList.add('some');$$('#fone>.mf').forEach(m=>m.remove());if(!quieto){if(depois_)avisa(depois_.t,depois_.un);if(missao){const n=missao;$('#fone').append(n);setTimeout(()=>n.remove(),3200)}}depois_=missao=null;tira=setTimeout(()=>e.remove(),REDUZ?0:180)};
 X.enFecha=()=>{if(performance.now()-desde>=ESPERA)fecha()};
 document.addEventListener('keydown',e=>{if($('#entrou')&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();X.enFecha()}},true);
 /* Confete no canvas: estouro do meio e dois canhões de baixo */
