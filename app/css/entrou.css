@@ -17,3 +17,6 @@
 #fone:has(#entrou:not(.some)) :is(#aviso,.mf){visibility:hidden}
 /* Na página Vender, o aviso fica acima do botão Receber */
 #fone:has(.vd-b) #aviso{bottom:186px}
+/* Convite para tocar, só depois da festa */
+.ent-s{position:absolute;z-index:2;left:0;right:0;bottom:max(5cqh,calc(env(safe-area-inset-bottom) + 14px));font-size:16px;font-weight:500;color:#d6d6db;animation:enSobe .3s 1s both,enPisca 1.8s 1.6s ease-in-out infinite}@keyframes enPisca{50%{opacity:.45}}
+@container (max-height:420px){.ent-s{bottom:8px;font-size:14px}.ent-c{padding-bottom:26px}}

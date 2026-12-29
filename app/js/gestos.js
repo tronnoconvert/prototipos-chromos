@@ -59,7 +59,7 @@ document.addEventListener('touchstart',e=>{
  if(g?.eixo||g?.pausa)return;
  limpa();if(e.touches.length!=1)return;
  const t=e.target,o=e.touches[0];
- if(!t.closest||t.closest('input[type=range],input[type=color],video,#ed-q,.ed-t,.ed-b,.ad,.jg,.cbl')||t==document.activeElement&&t.matches('input,textarea,[contenteditable]'))return;
+ if(!t.closest||t.closest('input[type=range],input[type=color],video,#ed-q,.ed-t,.ed-b,.ad,.jg,.cbl,#entrou')||t==document.activeElement&&t.matches('input,textarea,[contenteditable]'))return;
  const st=!!(ST&&t.closest('.c-st'));
  g={x:o.clientX,y:o.clientY,t:Date.now(),alvo:t,eixo:0,dx:0,dy:0,st};
  if(st)g.seg=setTimeout(()=>{const a=$('.st-bs .v')?.getAnimations()[0];if(!g||g.eixo||!ST)return;clearTimeout(ST.tm);a?.pause();g.pausa=a||{};$('.st-w').classList.add('st-seg')},220);
