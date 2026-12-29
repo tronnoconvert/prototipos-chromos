@@ -122,6 +122,10 @@ const sobe=()=>$('#tela').scrollTo({top:0,behavior:REDUZ?'auto':'smooth'});
 {const a=X.aba;X.aba=(k,...r)=>{if(!A.folha&&!A.cheia&&A.pilha.length<2&&topo().t==k&&$('#tela').scrollTop>40)return sobe();a(k,...r)}}
 document.addEventListener('click',e=>{if(e.target.closest('.k-topo,#tela header')&&!e.target.closest('button,a,input,[data-a]'))sobe()});
 
+/* Depois do teclado ou de um arraste, a página volta ao lugar */
+if(matchMedia('(pointer:coarse)').matches){const p=()=>{if((scrollY||document.documentElement.scrollTop||document.body.scrollTop)&&!document.activeElement?.matches('input,textarea,select')){scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0}};
+ addEventListener('scroll',p,{passive:true});document.addEventListener('focusout',()=>setTimeout(p,80));document.addEventListener('touchend',()=>setTimeout(p,60));window.visualViewport?.addEventListener('resize',()=>setTimeout(p,80))}
+
 /* SEM ZOOM na tela: só a agenda (zoom.js) e as fotos aumentam. O iPhone ignora parte disso, por isso são três travas */
 {const v=document.querySelector('meta[name=viewport]');if(v&&!/maximum-scale/.test(v.content))v.content+=',maximum-scale=1,user-scalable=no';
  for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});

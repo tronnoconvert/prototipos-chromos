@@ -1,0 +1,25 @@
+/* AGENDA: o horário LIVRE é o destaque, cheio na cor da barbearia, em todos os jeitos. Entra depois de relogio.css.
+   Clientes ficam em cinza. Quem falta confirmar tem texto laranja; quem confirmou, um sinal de certo. */
+#tela{--L:var(--marca,var(--pt));--Lt:var(--marca-t,#14100c)}
+#tela :is(.l-v,.bj-b.liv,.bj-g .liv,.la.lv){background:var(--L);color:var(--Lt)!important;border:0;opacity:1}
+#tela :is(.l-v,.bj-b.liv,.bj-g .liv,.la.lv) :is(time,b,span,small,.i){color:var(--Lt)!important;opacity:1}
+#tela :is(.l-v,.la.lv) time,#tela :is(.l-v span,.la.lv b,.bj-b.liv b,.bj-g .liv b){font-weight:600!important}
+#tela :is(.l-v,.la.lv,.bj-g .liv,.bj-b.liv):active{filter:brightness(.9)}
+#tela .l-v>.i,#tela .la.lv>.i{stroke-width:2.8}
+/* Lista e Semana */
+#tela .la.lv{width:calc(100% - 16px);margin:4px 8px;padding:8px 10px 8px 8px;border-radius:13px}#tela .la.lv::before{display:none}
+.zd3 .la.lv{width:calc(100% - 6px)!important;margin:3px!important;padding:6px 5px!important}
+#tela .la em .i{width:18px;height:18px}#tela .la em.falta{color:var(--cff9f6bt,#ff9f6b)}#tela .la em.certo{color:var(--sim)}
+/* Linha do dia e Blocos */
+#tela .bj-b.liv,#tela .bj-g .liv{border-radius:10px}#tela .bj-b.liv{border:2px solid var(--bg)}
+/* Cartões */
+.x-cartoes .l-c.l-c.l-c{background:var(--g2);color:var(--lume)}.x-cartoes .l-c.l-c.l-c :is(small,em){color:color-mix(in srgb,var(--lume) 78%,transparent)}
+.x-cartoes .l-c.s-nao.s-nao.s-nao em{color:var(--cff9f6bt,#ff9f6b);font-weight:600}.x-cartoes .l-c.s-sim.s-sim.s-sim em{color:var(--sim)}
+/* Situação e Trilha do dia */
+.x-cores .l-c.l-c:is(.s-sim,.s-che) time,.x-cores .l-c.l-c:is(.s-sim,.s-che) time small{background:none;color:var(--bg)}.x-cores .l-c.l-c:is(.s-sim,.s-che) time{background:var(--sim)}.x-cores .l-c.l-c:is(.s-sim,.s-che) em,.l-n .s-sim.s-sim b{color:var(--sim)}
+.x-cores .l-v.l-v time{margin-left:0;width:auto}
+.x-trilha .l-c.l-c::before{background:color-mix(in srgb,var(--lume) 24%,var(--bg))}.x-trilha .l-c.l-c::after{box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--lume) 60%,var(--bg))}.x-trilha .l-c.l-c:is(.s-sim,.s-che)::after{background:var(--sim);box-shadow:none}.x-trilha .l-c.l-c:is(.s-sim,.s-che) em{color:var(--sim)}
+#tela .x-trilha .l-v{border-radius:12px;margin:3px 0;padding-block:9px}#tela .x-trilha .l-v::before{border-left-color:color-mix(in srgb,var(--Lt) 45%,transparent)}
+.zd3 .l-c.s-sim em .i{display:inline-block;width:15px;height:15px;stroke-width:3}
+/* Na cadeira agora: claro, para não se confundir com o livre */
+#tela .l-cad{background:var(--lume);color:var(--bg)}#tela .l-cad :is(p,b,span,.i){color:var(--bg)}#tela .l-cad .bt{background:var(--bg);color:var(--lume)}

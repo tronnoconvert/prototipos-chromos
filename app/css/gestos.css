@@ -22,3 +22,11 @@ html,body{touch-action:pan-x pan-y}
 .jg-s{position:absolute;left:18px;right:18px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:7;display:grid;justify-items:center}.jg-s .bt{min-height:54px;padding:0 28px;font-size:17px;background:var(--marca,var(--pt));color:var(--marca-t,#171208)}.jg-s .so{min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px;color:var(--cd2d2d7)}
 .jg .cb{transition:translate .09s linear}.jg.mix .cb{animation:tomba .52s linear infinite}@keyframes tomba{to{transform:rotateX(336deg) rotateY(394deg)}}.jg.mix .jc:nth-child(2) .cb{animation-duration:.44s;animation-direction:reverse}
 .jg.pousa:not(.esc) .cb{animation:pousa .55s cubic-bezier(.2,.8,.3,1),boia 3.2s .55s ease-in-out infinite}@keyframes pousa{0%{transform:translateY(-70px) rotateX(-60deg) rotateY(-120deg)}55%{transform:translateY(8px) rotateX(-20deg) rotateY(40deg)}75%{transform:translateY(-6px) rotateX(-25deg) rotateY(32deg)}100%{transform:translateY(5px) rotateX(-24deg) rotateY(28deg)}}
+/* Tela presa: no iPhone, aberta pelo ícone, a página inteira subia e sobrava uma faixa preta embaixo. Quem rola é só #tela */
+@media(pointer:coarse){html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}}
+/* Agenda de 3 dias: o trabalho escolhido aparece em todos os jeitos */
+.zd3 .l-c em .i{display:none}.zd3 .l-c em{letter-spacing:-.02em;line-height:1.2}
+.zd3 .bj-b:not(.min):not(.cur) em{display:block;position:static;font-size:16.5px;line-height:1.2}
+.zd3 .la[data-a^="atende"] div span{display:block;white-space:normal;font-size:16px;line-height:1.2}
+/* Selo de verificado, no azul das redes sociais. Fora ele, azul continua só em "Indique uma barbearia" */
+svg.sel{display:inline-block;width:17px;height:17px;background:none;border-radius:0;vertical-align:-3px;margin-left:4px;flex:none}svg.sel path{fill:#0095f6;stroke:none}svg.sel .c{fill:none;stroke:#fff;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}.pco svg.sel,.cms svg.sel{width:15px;height:15px;margin-right:4px}
