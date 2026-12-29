@@ -1,4 +1,5 @@
 /* Regras de negócio puras. Os valores esperados foram feitos à mão, com a conta ao lado. */
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {carrega} from './regras.mjs';
@@ -127,4 +128,10 @@ test('barbearia de um barbeiro só não oferece "qualquer um"',()=>{
   igual(um.SV.map(s=>s.bars.length),[1,1,1,1,1,1,1]);
   assert.equal(nova().UM,'any');
   assert.equal(nova({barbeiros:9}).BR.length,5,'o exemplo tem no máximo cinco');
+});
+test('mensalidade: 447 até 5 barbeiros, 50 por barbeiro a mais, presente vale 15 dias',()=>{
+  const linha=readFileSync(new URL('../app/js/jogo.js',import.meta.url),'utf8').split('\n').find(l=>l.startsWith('const IAV='));
+  const {IAV,planoV}=new Function(`${linha}return{IAV,planoV}`)();
+  assert.deepEqual([1,5,6,8].map(planoV),[447,447,497,597]);
+  assert.deepEqual([IAV.ia,IAV.bar,IAV.vale],[850,100,15]);
 });
