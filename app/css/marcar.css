@@ -22,3 +22,6 @@
 /* Serviços: a linha inteira marca e desmarca */
 .mk-dica{padding:0 18px 10px;color:var(--sub);font-size:15px}.lsi{width:100%;padding:0;text-align:left;align-items:stretch;transition:background .2s,color .2s}.lsi:active .lsm{transform:scale(.985)}.lsm>div{display:block;flex:1}.lsm img{align-self:stretch;flex:none}.lsi.on .lsp{background:var(--mk);color:var(--mkt);border-color:transparent}.rod.mk-ok{animation:none}
 .lsi.on .lsm{color:inherit}
+/* Data e períodos do dia na cor da barbearia; dias da semana sem risco embaixo */
+.h-dia,.per h3,.mk-h h3{color:var(--hj-num,var(--ptx))}[data-tema=claro] :is(.h-dia,.per h3,.mk-h h3){color:var(--ptx)}
+.s7-d button{border-bottom:0}
