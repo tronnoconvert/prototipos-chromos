@@ -98,6 +98,16 @@ for(const pagina of paginas())test.describe(pagina,()=>{
     }
   });
 
+  test('presente da IA só aparece quando o Conqor liga na ficha',async({page})=>{
+    const olha=()=>page.evaluate(()=>{X.modo('semia');const abriu=!$('#cheia').hidden;fechaCheia();const dias=T.jornada();X.presDono();
+      return{abriu,promete:/Dia 15|presDono/.test(dias),depois:!$('#cheia').hidden,convite:!!$('#tela .ia-cv,#tela .ia-l')}});
+    await abre(page);
+    expect(await olha()).toEqual({abriu:false,promete:false,depois:false,convite:true});
+    await page.route('**/barbearia.js*',async r=>{const f=await r.fetch();await r.fulfill({response:f,body:await f.text()+'\n;window.BARBEARIA.presenteIA=true;'})});
+    await abre(page);
+    expect(await olha()).toEqual({abriu:true,promete:true,depois:true,convite:true});
+  });
+
   test('páginas do painel',async({page})=>{
     await preparaConfere(page);await abre(page);
     const r=await page.evaluate(()=>{
