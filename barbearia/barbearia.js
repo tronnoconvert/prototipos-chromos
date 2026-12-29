@@ -17,5 +17,6 @@ window.BARBEARIA={
  funcoes:{ia:true,comunidade:true,produtos:true,monitor:true,cadeira:true},
  servicos:{},          // exemplo: corte:{preco:60}
  barbeiros:1,          // trabalha sozinho: a agenda mostra os dias da semana
+ donoAtende:true,      // o dono é o barbeiro da casa: nome e foto dele na agenda
  equipe:{}             // exemplo: rafa:{n:'Rafa Nunes',c:'Rafa'}
 }}

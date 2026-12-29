@@ -2,7 +2,7 @@
 /* FICHA: tudo que muda de uma barbearia para outra. O resto do aplicativo é igual para todas.
    A ficha vem do arquivo barbearia.js de cada barbearia ou da prévia do painel (window.name). */
 const FICHA=(()=>{
- const base={slug:'modelo',nome:'Sua Barbearia',completo:'',da:'',dono:'dono',art:'o',cor:'#c4f02e',tema:'escuro',logo:'',marca:'',fotoDono:'',logoFundo:'',funcoes:{},servicos:{},equipe:{},barbeiros:5};
+ const base={slug:'modelo',nome:'Sua Barbearia',completo:'',da:'',dono:'dono',art:'o',cor:'#c4f02e',tema:'escuro',logo:'',marca:'',fotoDono:'',logoFundo:'',funcoes:{},servicos:{},equipe:{},barbeiros:5,donoAtende:false};
  let f=window.BARBEARIA||{},previa=false;
  if(!window.BARBEARIA)try{const n=JSON.parse(window.name||'0');if(n&&n.conqor===1){f=n;previa=true}}catch{}
  const r={...base,...f},t=(v,m)=>String(v??'').replace(/[<>&"`]/g,'').trim().slice(0,m);
