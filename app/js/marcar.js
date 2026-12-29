@@ -7,7 +7,7 @@ const MKP=[['Manhã',0,720],['Tarde',720,1080],['Noite',1080,1500]],vagasT=n=>n?
 const mkFaz=()=>BR.filter(x=>faz(x.id,A.B.svs)),mkN=(d,x)=>livres(x,d,duracao(A.B.svs),A.B.rem,A.B.svs).length;
 /* Já abre com o barbeiro de costume; quem é novo começa pelo que tem vaga mais cedo */
 function mkBar(){const b=A.B,l=mkFaz(),c=eu(),u=c&&ficha(c.id).bar,du=duracao(b.svs);if(u&&l.some(x=>x.id==u)&&proximo(u,du,b.svs))return u;
- const m=l.map(x=>[x.id,proximo(x.id,du,b.svs)]).filter(x=>x[1]).sort((p,q)=>p[1].d-q[1].d||p[1].t-q[1].t)[0];return m?m[0]:l[0]?.id||'any'}
+ const m=l.map(x=>[x.id,proximo(x.id,du,b.svs)]).filter(x=>x[1]).sort((p,q)=>p[1].d-q[1].d||p[1].t-q[1].t)[0];return m?m[0]:l[0]?.id||UM}
 const mkPreco=(d,t)=>{if(!S.precoHora)return'';const p=precoDe(A.B.svs,d,t,eu(),A.B.rem);return`<small>${p.plano?'no seu plano':(p.val<p.tab?`<s>${brl(p.tab)}</s> `:'')+brl(p.val)}</small>`};
 /* Três sugestões: o costume da pessoa, a vaga mais cedo da casa e o horário com desconto */
 function mkRap(){const b=A.B,du=duracao(b.svs),r=[],c=eu(),jt=(d,s)=>r.some(q=>q.d==d&&q.t==s.t),pro=(x,f)=>{for(let d=0;d<21;d++){const s=livres(x,d,du,null,b.svs).filter(s=>!jt(d,s)&&f(d,s));if(s.length)return[d,s]}};

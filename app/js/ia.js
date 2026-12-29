@@ -40,7 +40,7 @@ const leServ0=q=>/corte e barba|cabelo e barba|barba e (corte|cabelo)|combo/.tes
 /* Serviço que o dono criou ou renomeou é reconhecido pelo nome. Desligado, ela não oferece nem marca */
 const NOMS=Object.fromEntries(SV.map(s=>[s.id,s.n])),leAcha=q=>{const n=SV.filter(s=>!s.fora&&s.n!==NOMS[s.id]&&q.includes(limpa(s.n))).sort((a,b)=>b.n.length-a.n.length)[0];return n?n.id:leServ0(q)?.[0]};
 const leServ=q=>{const i=leAcha(q);return i&&sv(i)?.on?[i]:null},leFora=q=>{const i=leAcha(q);return i&&sv(i)&&!sv(i).on?sv(i).n:null},iaOn=(b)=>SV.filter(s=>s.on&&(!b||b=='any'||s.bars.includes(b))).slice(0,5).map(s=>s.n);
-const leBar=q=>{const b=BR.find(b=>new RegExp('\\b'+limpa(b.c)+'\\b').test(q));return b?b.id:/qualquer|tanto faz/.test(q)?'any':null};
+const leBar=q=>{const b=BR.find(b=>new RegExp('\\b'+limpa(b.c)+'\\b').test(q));return b?b.id:/qualquer|tanto faz/.test(q)?UM:null};
 const leDia=q=>{if(/depois de amanha/.test(q))return 2;if(/\bamanha\b/.test(q))return 1;if(/\bhoje\b/.test(q))return 0;const s=SEM.findIndex(x=>new RegExp('\\b'+limpa(x)+'\\b').test(q));if(s>=0)for(let d=1;d<8;d++)if(wd(d)==s)return d;const m=q.match(/\bdia (\d{1,2})\b/)||q.match(/\b(\d{1,2}) (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)/);if(m)for(let d=0;d<31;d++)if(dt(d).getDate()==+m[1])return d;return null};
 const leHora=(q,solto)=>{const m=q.match(/\b(\d{1,2})(?::|h)(\d{2})\b/)||q.match(/\b(\d{1,2}) ?h(?:oras?)?\b/)||q.match(/\bas (\d{1,2})\b/)||solto&&q.match(/^(\d{1,2})$/);if(!m)return null;let h=+m[1];if(h<8)h+=12;return h*60+ +(m[2]||0)};
 const lePer=q=>/\bde manha\b|\bmanha cedo\b/.test(q)?[540,720]:/\btarde\b/.test(q)?[720,1080]:/\bnoite\b/.test(q)?[1080,1200]:null;
@@ -83,7 +83,7 @@ function iaMudaHora(c,a,h,per){const e=c.e,L=livres(a.bar,e.d,a.dur,a.id).filter
  iaDiz(c,`${h!=null?hh(h)+' não está livre. ':''}Com ${br(a.bar).c}, ${diaT(e.d).toLowerCase()} tem estes horários:`,[...v.map(s=>hh(s.t)),e.d<AMN?'Amanhã':'Outro dia','Deixa como está'].filter(o=>o!='Outro dia'&&!(o=='Amanhã'&&AMN!=1)))}
 function iaMarca(c){const e=c.e;
  if(e.svs?.some(i=>!sv(i).on))e.svs=null;if(!e.svs)return iaDiz(c,'Qual serviço?',iaOn(e.bar));if(e.bar&&e.bar!='any'&&!faz(e.bar,e.svs)){const n=br(e.bar).c;e.bar=null;return iaDiz(c,`${n} não faz ${nomes(e.svs)}. Com quem você prefere?`,['Qualquer um',...BR.filter(b=>faz(b.id,e.svs)).map(b=>b.c)])}const du=duracao(e.svs);
- if(!e.bar)return iaDiz(c,`${nomes(e.svs)}, certo. Com quem?`,['Qualquer um',...BR.filter(b=>faz(b.id,e.svs)).map(b=>b.c)]);
+ if(!e.bar&&UM!='any')e.bar=UM;if(!e.bar)return iaDiz(c,`${nomes(e.svs)}, certo. Com quem?`,['Qualquer um',...BR.filter(b=>faz(b.id,e.svs)).map(b=>b.c)]);
  if(e.d==null||!livres(e.bar,e.d,du,null,e.svs).length){const o=[];for(let d=0;d<17&&o.length<8;d++)if(livres(e.bar,d,du,null,e.svs).length)o.push(d);const x=e.d;e.d=null;return iaDiz(c,(x!=null?`${diaT(x)} não tem vaga. `:'')+'Que dia fica bom?',o.map(d=>diaT(d)))}
  const L=livres(e.bar,e.d,du,null,e.svs);if(e.ini==null||!L.some(s=>s.t==e.ini)){const h=e.ini;e.ini=null;const v=vagas(e.bar,e.d,du,e.per,null,5,e.svs);return iaDiz(c,`${h!=null?hh(h)+' não está livre. ':''}${diaT(e.d)} tem estes horários:`,v.map(s=>hh(s.t)))}
  e.k='ok';const p=precoDe(e.svs,e.d,e.ini,eu());iaDiz(c,`${nomes(e.svs)}, ${diaT(e.d).toLowerCase()} às ${hh(e.ini)}, ${e.bar=='any'?'com '+br(escolheBar(e)).c:'com '+br(e.bar).c}. ${p.plano?'Entra no seu plano':'Fica '+brl(p.val)}. Posso confirmar?`,['Confirmar','Outro horário','Deixa pra lá'])}

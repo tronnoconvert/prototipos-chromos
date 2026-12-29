@@ -57,7 +57,7 @@ const PL=[
 BR.splice(NBARB);
 /* Preços, nomes e equipe podem mudar na ficha de cada barbearia */
 SV.forEach(s=>Object.assign(s,FICHA.servicos[s.id]));BR.forEach(b=>Object.assign(b,FICHA.equipe[b.id]));/* Dono que também corta: ele é o primeiro barbeiro, com o nome e a foto dele */
-if(FICHA.donoAtende===true)Object.assign(BR[0],{n:DONO,c:DONO,esp:'Dono',...(FICHA.fotoDono?{f:'dono'}:{})});SV.forEach(s=>s.bars=s.bars.filter(i=>BR.some(b=>b.id==i)));
+if(FICHA.donoAtende===true)Object.assign(BR[0],{n:DONO,c:DONO,esp:'Barbeiro',...(FICHA.fotoDono?{f:'dono'}:{})});SV.forEach(s=>s.bars=s.bars.filter(i=>BR.some(b=>b.id==i)));
 const PG={pix:['Pix',0],debito:['Débito',.012],credito:['Crédito',.03],dinheiro:['Dinheiro',0]};
 const REFPLANO=45,COMPROD=.1;
 const sv=i=>SV.find(x=>x.id==i),br=i=>BR.find(x=>x.id==i)||BR[0],pr=i=>PR.find(x=>x.id==i),pl=i=>PL.find(x=>x.id==i);
@@ -93,6 +93,8 @@ const vivo=a=>a.st!='cancelado'&&a.st!='falta';
 const jornada=(b,d)=>{const o=aberto(d),x=br(b);if(!o||x.folga===wd(d))return null;return[Math.max(o[0],wd(d)==6?540:x.j[0]),Math.min(o[1],wd(d)==6?1080:x.j[1])]};
 /* Regra central: ninguém divide o mesmo horário do mesmo barbeiro. No app real quem garante é o servidor. */
 const cabe=(b,d,ini,dur,menos)=>{const j=jornada(b,d);if(!j||ini<j[0]||ini+dur>j[1])return false;const al=br(b).alm;if(ini<al+60&&ini+dur>al)return false;return!doDia(d,b).some(a=>a.id!=menos&&vivo(a)&&ini<a.ini+a.dur&&ini+dur>a.ini)};
+/* Com um barbeiro só, não existe "qualquer um": é sempre ele */
+const UM=BR.length<2?BR[0].id:'any';
 /* Só entra em "qualquer um" quem faz todos os serviços pedidos */
 const faz=(b,svs)=>!svs||svs.every(i=>!sv(i)||sv(i).bars.includes(b));
 const livres=(b,d,dur,menos,svs)=>{const bs=b=='any'||!b?BR.map(x=>x.id).filter(x=>faz(x,svs)):[b],o={};if(!aberto(d))return[];
@@ -204,7 +206,7 @@ const STO=[
 STO.splice(0,STO.length,...STO.filter(s=>s.q[0]!='b'||BR.some(b=>'b:'+b.id==s.q)));
 
 /* ---------- Estado ---------- */
-const S={eu:null,fila:[],espera:[{cli:9,d:3,bar:'rafa'},{cli:14,d:3,bar:'any'}].map(e=>({...e})),reservas:[{id:'r1',cli:12,pid:'ole',ag:null,st:'separado'}],
+const S={eu:null,fila:[],espera:[{cli:9,d:3,bar:'rafa'},{cli:14,d:3,bar:UM}].map(e=>({...e})),reservas:[{id:'r1',cli:12,pid:'ole',ag:null,st:'separado'}],
  notif:[{id:1,g:'Novas',f:['c4','c9'],ic:'joia',t:'<b>Vitor e mais 8</b> curtiram seu comentário',h:'20 min',nova:1},{id:2,g:'Novas',f:['a'+BR[0].f],ic:'cal',t:`<b>Seu horário é hoje às ${hh(H0)}</b> com o ${BR[0].c}`,h:'2 h',nova:1,ac:'conf'},
   {id:3,g:'Ontem',f:['a2'],ic:'camera',t:'<b>Davi</b> publicou um degradê novo',h:'1 d',th:'p2',ac:'com'},{id:4,g:'Ontem',casa:1,ic:'tag',t:'<b>'+NOME+'</b> abriu a promoção Tarde com desconto',h:'1 d',ac:'promo'},
   {id:5,g:'Esta semana',f:['c7','c12','c2'],ic:'msg',t:`<b>Thiago, Igor e mais 3</b> comentaram no corte do ${BR[0].c}`,h:'3 d',th:'p9',ac:'com'},{id:6,g:'Esta semana',casa:1,ic:'star',t:'Você ganhou <b>1 marca</b> no cartão fidelidade',h:'4 d',ac:'fid'}],

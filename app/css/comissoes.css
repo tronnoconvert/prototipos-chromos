@@ -21,3 +21,4 @@ button.la.cm-p{text-align:left}.la.cm-p em{font:500 18px var(--fj);font-style:no
 .gran .i{fill:none;color:var(--marca,var(--pt));width:120px;height:120px;filter:drop-shadow(0 6px 18px #000a);animation:joiaG 1s both}
 @keyframes joiaG{0%{transform:translateY(46px) scale(.3);opacity:0}22%{transform:translateY(-22px) rotate(-10deg) scale(1.15);opacity:1}42%{transform:translateY(12px) rotate(5deg)}60%{transform:translateY(-10px) rotate(-5deg)}76%{transform:none;opacity:1}100%{transform:none;opacity:0}}
 .pa{gap:8px}@media(max-width:360px){.pa{gap:2px}}
+.cdr[hidden],.esb[hidden]{display:none!important}

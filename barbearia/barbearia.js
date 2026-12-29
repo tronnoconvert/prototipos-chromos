@@ -5,7 +5,7 @@ window.BARBEARIA={
  nome:'Chromos',
  completo:'Barbearia Chromos',
  da:'da Chromos',
- dono:'Davidson',
+ dono:'Deivison',
  art:'o',
  cor:'#c9a45c',
  tema:'escuro',
