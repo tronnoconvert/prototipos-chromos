@@ -1,25 +1,40 @@
-/* AGENDA: o horário LIVRE é o destaque, cheio na cor da barbearia, em todos os jeitos. Entra depois de relogio.css.
-   Clientes ficam em cinza. Quem falta confirmar tem texto laranja; quem confirmou, um sinal de certo. */
-#tela{--L:var(--marca,var(--pt));--Lt:var(--marca-t,#14100c)}
-#tela :is(.l-v,.bj-b.liv,.bj-g .liv,.la.lv){background:var(--L);color:var(--Lt)!important;border:0;opacity:1}
-#tela :is(.l-v,.bj-b.liv,.bj-g .liv,.la.lv) :is(time,b,span,small,.i){color:var(--Lt)!important;opacity:1}
-#tela :is(.l-v,.la.lv) time,#tela :is(.l-v span,.la.lv b,.bj-b.liv b,.bj-g .liv b){font-weight:600!important}
-#tela :is(.l-v,.la.lv,.bj-g .liv,.bj-b.liv):active{filter:brightness(.9)}
-#tela .l-v>.i,#tela .la.lv>.i{stroke-width:2.8}
-/* Lista e Semana */
-#tela .la.lv{width:calc(100% - 16px);margin:4px 8px;padding:8px 10px 8px 8px;border-radius:13px}#tela .la.lv::before{display:none}
-.zd3 .la.lv{width:calc(100% - 6px)!important;margin:3px!important;padding:6px 5px!important}
-#tela .la em .i{width:18px;height:18px}#tela .la em.falta{color:var(--cff9f6bt,#ff9f6b)}#tela .la em.certo{color:var(--sim)}
+/* AGENDA do barbeiro, em todos os jeitos. Entra depois de relogio.css.
+   Quem marcou aparece cheio de cor: verde confirmou, laranja falta confirmar, lilás na cadeira (as mesmas cores do mapa do dono).
+   Livre fica escuro, só com o contorno. Almoço e horário fechado: listras de um vermelho bem leve. */
+#tela{--cv_:var(--hj-v);--cvt:var(--hj-vt);--co_:var(--hj-l);--cot:var(--hj-lt);--cc_:var(--hj-r);--cct:var(--hj-rt);--lis:repeating-linear-gradient(-45deg,color-mix(in srgb,#ff4b3e 15%,var(--g1)) 0 8px,color-mix(in srgb,#ff4b3e 4%,var(--bg)) 8px 16px)}
+/* Livre */
+#tela :is(.l-v,.bj-b.liv,.bj-g .liv,.la.lv){background:var(--bg);color:var(--sub)!important;border:1.5px dashed color-mix(in srgb,var(--lume) 24%,transparent);opacity:1}
+#tela :is(.l-v,.bj-b.liv,.bj-g .liv,.la.lv) :is(time,b,span,small){color:var(--sub)!important;opacity:1}#tela :is(.l-v,.la.lv)>.i{color:var(--ptx)!important;stroke-width:2.4}
+#tela :is(.l-v,.la.lv) time,#tela :is(.l-v span,.la.lv b,.bj-b.liv b,.bj-g .liv b){font-weight:500!important}
+#tela :is(.l-v,.la.lv,.bj-g .liv,.bj-b.liv):active{background:var(--g2)}
+/* Fechado e almoço */
+#tela :is(.bj-b.blo,.bj-b.alm,.bj-g .blo,.l-b){background:var(--lis);border-color:transparent;color:var(--lume)!important}#tela :is(.bj-b.blo,.bj-b.alm,.bj-g .blo,.l-b) :is(time,b,span,small,.i){color:color-mix(in srgb,var(--lume) 74%,transparent)}
+#tela .bj-7 i.blo{background:repeating-linear-gradient(-45deg,color-mix(in srgb,#ff4b3e 30%,var(--g2)) 0 4px,color-mix(in srgb,#ff4b3e 8%,var(--g1)) 4px 8px)}
+/* A cor de cada situação. Sem resposta e marcado para mais tarde usam o mesmo laranja: ninguém confirmou ainda */
+#tela :is(.bj-b,.bj-g button):not(.liv,.blo,.alm,.fei,.fal),.bj-x .l-c:not(.s-fei,.s-fal){--f:var(--co_);--ft_:var(--cot)}
+#tela :is(.bj-b,.bj-g button):is(.sim,.che),#tela .bj-x .l-c:is(.s-sim,.s-che){--f:var(--cv_);--ft_:var(--cvt)}
+#tela :is(.bj-b,.bj-g button).cad,#tela .bj-x .l-c.s-cad{--f:var(--cc_);--ft_:var(--cct)}
 /* Linha do dia e Blocos */
-#tela .bj-b.liv,#tela .bj-g .liv{border-radius:10px}#tela .bj-b.liv{border:2px solid var(--bg)}
+#tela .bj-b,#tela .bj-g button{border-radius:10px}
+#tela :is(.bj-b,.bj-g button):not(.liv,.blo,.alm,.fei,.fal){background:var(--f);border-color:transparent;color:var(--ft_)}#tela :is(.bj-b,.bj-g button):not(.liv,.blo,.alm,.fei,.fal) :is(b,span,em,time){color:var(--ft_)}
+#tela .bj-b{border-left-width:0;border-top:0}#tela .bj-b.liv{border-width:1.5px}#tela .bj-g button:not(.liv){border-top:0}
 /* Cartões */
-.x-cartoes .l-c.l-c.l-c{background:var(--g2);color:var(--lume)}.x-cartoes .l-c.l-c.l-c :is(small,em){color:color-mix(in srgb,var(--lume) 78%,transparent)}
-.x-cartoes .l-c.s-nao.s-nao.s-nao em{color:var(--cff9f6bt,#ff9f6b);font-weight:600}.x-cartoes .l-c.s-sim.s-sim.s-sim em{color:var(--sim)}
-/* Situação e Trilha do dia */
-.x-cores .l-c.l-c:is(.s-sim,.s-che) time,.x-cores .l-c.l-c:is(.s-sim,.s-che) time small{background:none;color:var(--bg)}.x-cores .l-c.l-c:is(.s-sim,.s-che) time{background:var(--sim)}.x-cores .l-c.l-c:is(.s-sim,.s-che) em,.l-n .s-sim.s-sim b{color:var(--sim)}
-.x-cores .l-v.l-v time{margin-left:0;width:auto}
-.x-trilha .l-c.l-c::before{background:color-mix(in srgb,var(--lume) 24%,var(--bg))}.x-trilha .l-c.l-c::after{box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--lume) 60%,var(--bg))}.x-trilha .l-c.l-c:is(.s-sim,.s-che)::after{background:var(--sim);box-shadow:none}.x-trilha .l-c.l-c:is(.s-sim,.s-che) em{color:var(--sim)}
-#tela .x-trilha .l-v{border-radius:12px;margin:3px 0;padding-block:9px}#tela .x-trilha .l-v::before{border-left-color:color-mix(in srgb,var(--Lt) 45%,transparent)}
+#tela .x-cartoes .l-c:not(.s-fei,.s-fal){background:var(--f);color:var(--ft_)}#tela .x-cartoes .l-c:not(.s-fei,.s-fal) :is(b,time,small,em,span){color:var(--ft_)}
+/* Situação: a hora é o bloco de cor */
+#tela .x-cores .l-c:not(.s-fei,.s-fal) time{background:var(--f);color:var(--ft_)}#tela .x-cores .l-c:not(.s-fei,.s-fal) time small{color:var(--ft_);background:none}#tela .x-cores .l-c em{color:var(--sub)}
+.l-n .s-sim.s-sim b{color:var(--hj-vx)}.l-n .s-nao.s-nao b{color:var(--hj-lx)}
+/* Trilha do dia: a linha e a bolinha levam a cor */
+#tela .x-trilha .l-c:not(.s-fei,.s-fal)::before{background:var(--f)}#tela .x-trilha .l-c:not(.s-fei,.s-fal)::after{background:var(--f);box-shadow:0 0 0 3px var(--bg)}#tela .x-trilha .l-c em{color:var(--hj-lx)}#tela .x-trilha .l-c:is(.s-sim,.s-che) em{color:var(--hj-vx)}
+#tela .x-trilha .l-v{border:0;background:none}#tela .x-trilha .l-b{border-radius:12px;margin:3px 0}
+/* Semana */
+#tela .bj-7 i:not(.blo,.fei,.fal){background:var(--co_);color:var(--cot)}#tela .bj-7 i:is(.sim,.che):not(.blo){background:var(--cv_);color:var(--cvt)}#tela .bj-7 i.cad{background:var(--cc_);color:var(--cct)}
+/* Lista */
+#tela [data-t=bagenda] .la:not(.lv,.bl,.feito,.falta){width:calc(100% - 16px);margin:4px 8px;padding:8px 10px 8px 8px;border-radius:13px;background:var(--co_);color:var(--cot)}#tela [data-t=bagenda] .la:has(em.certo),#tela [data-t=bagenda] .la.chegou{background:var(--cv_)!important;color:var(--cvt)!important}#tela [data-t=bagenda] .la.atendendo{background:var(--cc_)!important;color:var(--cct)!important}#tela [data-t=bagenda] .la:not(.lv,.bl,.feito,.falta) :is(time,small,b,span,em,.i){color:inherit}
+#tela [data-t=bagenda] .la.bl{width:calc(100% - 16px);margin:4px 8px;padding:8px 10px 8px 8px;border-radius:13px;background:var(--lis)}.zd3 .l-b>.i{display:none}
+#tela .la.lv{width:calc(100% - 16px);margin:4px 8px;padding:8px 10px 8px 8px;border-radius:13px}#tela .la.lv::before{display:none}
+.zd3 .la:not(.feito,.falta){width:calc(100% - 6px)!important;margin:3px!important;padding:6px 5px!important}
+/* Um por vez */
+#tela .bj-f.sim .bj-c{color:var(--hj-vx)}#tela .bj-f.nao .bj-c{color:var(--hj-lx)}
 .zd3 .l-c.s-sim em .i{display:inline-block;width:15px;height:15px;stroke-width:3}
-/* Na cadeira agora: claro, para não se confundir com o livre */
-#tela .l-cad{background:var(--lume);color:var(--bg)}#tela .l-cad :is(p,b,span,.i){color:var(--bg)}#tela .l-cad .bt{background:var(--bg);color:var(--lume)}
+/* Na cadeira agora */
+#tela .l-cad{background:var(--cc_);color:var(--cct)}#tela .l-cad :is(p,b,span,.i){color:var(--cct)}#tela .l-cad .bt{background:var(--cct)!important;color:#fff!important}

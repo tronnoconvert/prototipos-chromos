@@ -1,7 +1,7 @@
 'use strict';
 /* Agenda do barbeiro em 8 jeitos. Ele escolhe, e o aparelho lembra. Em todos: tocar no cliente abre a ficha,
    tocar no espaço livre deixa fechar ou marcar alguém, e a troca de dia fica no mesmo lugar. */
-const AGJ={cartoes:['Cartões','O que está livre aparece na sua cor'],lista:['Lista','Um embaixo do outro, com os espaços livres'],linha:['Linha do dia','O tamanho de cada horário mostra quanto demora'],foco:['Um por vez','Letra grande, para olhar enquanto corta'],blocos:['Blocos','O dia inteiro em uma tela só'],semana:['Semana','Os sete dias lado a lado'],cores:['Situação','Quantos confirmaram, e a hora colorida'],trilha:['Trilha do dia','Uma linha colorida liga os clientes do dia']};
+const AGJ={cartoes:['Cartões','Verde confirmou, laranja falta confirmar'],lista:['Lista','Um embaixo do outro, com os espaços livres'],linha:['Linha do dia','O tamanho de cada horário mostra quanto demora'],foco:['Um por vez','Letra grande, para olhar enquanto corta'],blocos:['Blocos','O dia inteiro em uma tela só'],semana:['Semana','Os sete dias lado a lado'],cores:['Situação','Quantos confirmaram, e a hora colorida'],trilha:['Trilha do dia','Uma linha colorida liga os clientes do dia']};
 let AGV='cartoes';try{const v=localStorage.getItem(SLUG+'-agenda2');if(AGJ[v])AGV=v}catch{}
 let agIr=1;
 /* Miniaturas: desenho de cada jeito */

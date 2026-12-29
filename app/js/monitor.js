@@ -45,14 +45,15 @@ X.mnSim=()=>{if(!MN.aberto)return avisaMn('Digite o código 1234 primeiro');MN.n
 const avisaMn=t=>{const e=$('.mn-demo span');e.textContent=t;clearTimeout(MN.td);MN.td=setTimeout(()=>e.textContent='Demonstração',3500)};
 
 /* ---------- Fechar e liberar horário: a assistente enxerga na hora ---------- */
-const formFecha=(d,p='fe')=>`<p class="su">A assistente e o app param de oferecer esse horário na hora. Quando você liberar, voltam a oferecer.</p>${sel(p+'-b','Quem não atende','<option value="todos">Todos os barbeiros</option>'+opB(P.b||'rafa').replace(' selected',''))}<div class="dois">${sel(p+'-d','Dia',opDs(d))}${sel(p+'-u','Por quanto tempo',[30,60,120,180,240].map(x=>`<option value="${x}" ${x==60?'selected':''}>${durT(x)}</option>`).join('')+'<option value="dia">O dia inteiro</option>')}</div>${sel(p+'-t','Começa',opHs(d==0?Math.ceil(AG/30)*30:540))}${inp(p+'-m','Motivo','value="Não vou atender" maxlength="40"')}<p class="erro" id="${p}-e" role="alert"></p>`;
+const formFecha=(d,p='fe')=>`<p class="su">A assistente e o app param de oferecer esse horário na hora. Quando você liberar, voltam a oferecer.</p>${sel(p+'-b','Quem não atende','<option value="todos">Todos os barbeiros</option>'+opB(P.b||'rafa').replace(' selected',''))}<div class="dois">${sel(p+'-d','Dia',opDs(d))}${inp(p+'-m','Motivo','value="Não vou atender" maxlength="40"')}</div><div class="dois">${sel(p+'-t','Começa',opHs(d==0?Math.ceil(AG/30)*30:540))}${sel(p+'-u','Termina',opHs(d==0?Math.ceil(AG/30)*30+60:600).replace(/^<option[^>]*>[^<]*<\/option>/,'')+`<option value="1200">${hh(1200)}</option>`)}</div><p class="erro" id="${p}-e" role="alert"></p>`;
 X.mnFecha=()=>mnJan(`<h2>Fechar horário</h2>${formFecha(MN.d)}<div class="mj-b"><button class="mn-b o" data-a="feOk">Fechar horário</button></div>`);
 X.pBloq=()=>pm(`<h2>Fechar horário</h2>${formFecha(Math.max(0,P.d))}${bt('feOk','Fechar horário','pr')}`);
 /* Fecha só os espaços livres; quem já está marcado continua e aparece para resolver */
-X.feOk=()=>{const q=val('fe-b'),d=+val('fe-d'),u=val('fe-u'),t0=u=='dia'?540:+val('fe-t'),t1=u=='dia'?1200:Math.min(1200,t0+ +u),m=val('fe-m')||'Fechado',novos=[],gente=[];
+X.feOk=()=>{const q=val('fe-b'),d=+val('fe-d'),t0=+val('fe-t'),t1=+val('fe-u'),m=val('fe-m')||'Fechado',novos=[],gente=[];
+ if(t1<=t0){$('#fe-e').textContent='O fim precisa ser depois do começo.';return}
  for(const b of q=='todos'?BR.map(b=>b.id):[q]){const j=jornada(b,d);if(!j)continue;let a=Math.max(t0,j[0]),z=Math.min(t1,j[1]);if(d==0)a=Math.max(a,Math.ceil(AG/15)*15);if(z<=a)continue;const oc=doDia(d,b).filter(vivo).filter(x=>x.ini<z&&x.ini+x.dur>a).sort((x,y)=>x.ini-y.ini);let t=a;for(const x of oc){if(!x.tipo)gente.push(x);if(x.ini>t)novos.push([b,t,x.ini-t]);t=Math.max(t,x.ini+x.dur)}if(t<z)novos.push([b,t,z-t])}
  if(!novos.length){$('#fe-e').textContent=gente.length?`Esse horário já está todo marcado (${gente.length}). Mude os clientes antes.`:'Ninguém atende nesse horário. Já está fechado.';return}
- const l=novos.map(([b,ini,dur])=>add({tipo:'bloq',bar:b,d,ini,dur,txt:m,st:'ok'}));X.mnJF();pmF();const t=`Fechou ${diaT(d).toLowerCase()} ${u=='dia'?'o dia inteiro':`das ${hh(t0)} às ${hh(t1)}`}${q=='todos'?'':' de '+br(q).c}`;fez(t,()=>l.forEach(x=>AGS.includes(x)&&tira(x)));
+ const l=novos.map(([b,ini,dur])=>add({tipo:'bloq',bar:b,d,ini,dur,txt:m,st:'ok'}));X.mnJF();pmF();const t=`Fechou ${diaT(d).toLowerCase()} das ${hh(t0)} às ${hh(t1)}${q=='todos'?'':' de '+br(q).c}`;fez(t,()=>l.forEach(x=>AGS.includes(x)&&tira(x)));
  eco(gente.length?`${t}. ${gente.length} já ${gente.length>1?'marcados continuam':'marcado continua'} na agenda`:`${t}. A assistente já sabe`,'lock')};
 X.libera=i=>{const a=ag(i);if(!a)return;tira(a);pmF();X.mnJF();const t=`Liberou ${diaT(a.d).toLowerCase()} das ${hh(a.ini)} às ${hh(a.ini+a.dur)} de ${br(a.bar).c}`;fez(t,()=>{if(cabe(a.bar,a.d,a.ini,a.dur))add(a);else setTimeout(()=>avisa('Já entrou gente nesse horário'),0)});vagou(a.d,a.bar);eco(`${t}. A assistente voltou a oferecer`,'check')};
 X.tiraBloq=X.libera;
@@ -88,3 +89,5 @@ X.dtMarca=via=>{for(let d=MN.d;d<9;d++){const l=livres('any',d,45);if(!l.length)
 let _sm=0;X.dtSim=()=>[()=>X.mnSim(),()=>X.dtMarca('zap'),()=>X.mnSim(),()=>X.dtMarca('app')][_sm++%4]();
 /* Virou o aparelho: só abre no app do dono, já com a conta dele */
 DEIT.addEventListener('change',e=>{if(e.matches&&MOD=='dono'&&tem('cadeira'))X.modo('deitado');else if(!e.matches&&MOD=='deitado'&&innerWidth<1000)X.modo('dono')});
+/* Mudou o começo para depois do fim: o fim acompanha, uma hora à frente */
+document.addEventListener('change',e=>{if(e.target.id!='fe-t')return;const u=$('#fe-u'),t=+e.target.value;if(u&&+u.value<=t)u.value=Math.min(1200,t+60)});

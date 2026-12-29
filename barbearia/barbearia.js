@@ -16,5 +16,6 @@ window.BARBEARIA={
  logoFundo:'escuro',   // a logo é prata: no tema claro ela ganha um fundo preto
  funcoes:{ia:true,comunidade:true,produtos:true,monitor:true,cadeira:true},
  servicos:{},          // exemplo: corte:{preco:60}
+ barbeiros:1,          // trabalha sozinho: a agenda mostra os dias da semana
  equipe:{}             // exemplo: rafa:{n:'Rafa Nunes',c:'Rafa'}
 }}

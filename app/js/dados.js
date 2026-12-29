@@ -54,11 +54,12 @@ const PL=[
  {id:'ritmo',n:'Plano Ritmo',preco:149,txt:'Até 3 cortes por mês',tem:['3 cortes por mês','Prioridade na lista de espera']},
  {id:'cont',n:'Plano Contínuo',preco:199,txt:'Cortes sem limite',tem:['Cortes sem limite','10% nos produtos','Prioridade na lista de espera']},
  {id:'comp',n:'Plano Completo',preco:299,txt:'Corte e barba sem limite',tem:['Corte e barba sem limite','15% nos produtos','Um convidado por mês']}];
+BR.splice(NBARB);
 /* Preços, nomes e equipe podem mudar na ficha de cada barbearia */
-SV.forEach(s=>Object.assign(s,FICHA.servicos[s.id]));BR.forEach(b=>Object.assign(b,FICHA.equipe[b.id]));
+SV.forEach(s=>Object.assign(s,FICHA.servicos[s.id]));BR.forEach(b=>Object.assign(b,FICHA.equipe[b.id]));SV.forEach(s=>s.bars=s.bars.filter(i=>BR.some(b=>b.id==i)));
 const PG={pix:['Pix',0],debito:['Débito',.012],credito:['Crédito',.03],dinheiro:['Dinheiro',0]};
 const REFPLANO=45,COMPROD=.1;
-const sv=i=>SV.find(x=>x.id==i),br=i=>BR.find(x=>x.id==i),pr=i=>PR.find(x=>x.id==i),pl=i=>PL.find(x=>x.id==i);
+const sv=i=>SV.find(x=>x.id==i),br=i=>BR.find(x=>x.id==i)||BR[0],pr=i=>PR.find(x=>x.id==i),pl=i=>PL.find(x=>x.id==i);
 const tabela=a=>soma(a,i=>sv(i).preco),duracao=a=>soma(a,i=>sv(i).dur),nomes=a=>a.map(i=>sv(i).n).join(' + ');
 
 /* ---------- Clientes ---------- */
@@ -70,10 +71,13 @@ for(let i=0;i<720;i++){const a=i%30,b=(i*7+Math.floor(i/30)*3)%25;
 CLI[0].nasc=[14,3,1994];CLI[0].cpf='12345678909';CLI[0].pref='rafa';CLI[0].gosto='combo';CLI[0].desde=-420;CLI[0].fid=7;
 CLI[0].nota='Máquina 1 na lateral, subindo pra 2. Tesoura em cima, sem tirar volume. Barba quadrada, sem afinar o bigode.';
 CLI[3].nota='Prefere tesoura. Não usar máquina abaixo do 3.';CLI[7].nota='Risco na lateral só quando pedir.';CLI[11].nota='Pele sensível: sem loção com álcool.';
-for(let i=1;i<=44;i++){const c=CLI[i*9%560+1];c.plano=um(['ritmo','cont','cont','comp']);c.pdia=ent(0,29);c.int=ent(10,16);if(c.plano=='comp')c.gosto='combo';else c.gosto='corte'}
+for(let i=1;i<=Math.round(44*NBARB/5);i++){const c=CLI[i*9%560+1];c.plano=um(['ritmo','cont','cont','comp']);c.pdia=ent(0,29);c.int=ent(10,16);if(c.plano=='comp')c.gosto='combo';else c.gosto='corte'}
 CLI.forEach(c=>c._px=c.desde>-130?c.desde:-122+Math.floor(rnd()*c.int));
 /* Clientes do quinto barbeiro: sorteio à parte, para a agenda dos outros quatro continuar igual */
 const _s1=_s,NB=CLI.length;_s=5501;for(let i=0;i<90;i++)CLI.push({id:NB+i,n:N1[i%30]+' '+['Silva','Souza','Santos'][Math.floor(i/30)],f:null,tel:'(00) 90000-'+String(1000+(NB+i)*11%9000).slice(-4),nasc:[ent(1,28),ent(1,12),ent(1968,2006)],int:ent(15,32),pref:'gui',gosto:um(['corte','corte','corte','combo','barba']),plano:null,nota:'',desde:i<70?-400:-ent(1,110),fid:ent(0,11),_px:-122+ent(0,28)});_s=_s1;
+CLI.forEach(c=>{if(!BR.some(b=>b.id==c.pref))c.pref=BR[c.id%BR.length].id});
+/* Equipe menor atende menos gente: o resto dos clientes de exemplo não existe */
+if(NBARB<5)CLI.forEach(c=>{if(c.id>18&&!c.plano&&c.id%5>=NBARB)c._fim=1});
 const cl=i=>CLI[i];const pnome=c=>c.n.split(' ')[0];
 
 /* ---------- Agenda ---------- */
@@ -107,7 +111,7 @@ const precoDe=(svs,d,t,c,menos)=>{const tb=tabela(svs);if(cobre(c,svs))return{ta
 const VENDAS=[],PLPG=[],H0=wd(0)==6?990:1050; /* horário de exemplo do Lucas */
 (function(){
  const vis=(d,ini,svs,bar,st)=>add({cli:0,bar,svs,d,ini,dur:duracao(svs),valor:tabela(svs),desc:0,gor:0,prods:[],st,orig:'app',pag:st=='feito'?'pix':null});
- let k=0;for(let d=-20;d>-118;d-=21){let x=d;while(!aberto(x))x--;vis(x,[1050,1020,630,1050,960][k%5],k%3==2?['corte']:['combo'],k==3?'davi':'rafa','feito');k++}
+ let k=0;for(let d=-20;d>-118;d-=21){let x=d;while(!aberto(x))x--;vis(x,[1050,1020,630,1050,960][k%5],k%3==2?['corte']:['combo'],k==3&&NBARB>1?'davi':'rafa','feito');k++}
  vis(0,H0,['combo'],'rafa','ok');
  add({cli:3,bar:'rafa',svs:['corte'],d:0,ini:840,dur:45,valor:60,desc:0,gor:0,prods:[],st:'atendendo',orig:'app',pag:null});CLI[3]._px=26;
  let cheio=2;while(wd(cheio)!=6||!aberto(cheio))cheio++;
@@ -115,7 +119,7 @@ const VENDAS=[],PLPG=[],H0=wd(0)==6?990:1050; /* horário de exemplo do Lucas */
  let gui=0;const fila=()=>gui?CLI.slice(NB):CLI.slice(1,NB);
  const enche=()=>{for(let d=-120;d<=16;d++){if(!aberto(d))continue;
   const usados=new Set(doDia(d).map(a=>a.cli)),due=fila().filter(c=>c._px<=d&&!c._fim).sort((a,b)=>a._px-b._px);
-  for(const b of BR){if((b.id=='gui')!=!!gui)continue;const j=jornada(b.id,d);if(!j)continue;let t=j[0];
+  if(NBARB<5&&CLI[1].pref!='_'){}for(const b of BR){if((b.id=='gui')!=!!gui)continue;const j=jornada(b.id,d);if(!j)continue;let t=j[0];
    while(t<j[1]){
     if(t>=b.alm&&t<b.alm+60){t=b.alm+60;continue}
     const h=Math.floor(t/60),lot=d==cheio,p=lot?1:(dow[wd(d)]*(hr[h]||1))*(d>0?Math.max(.12,.8-d*.055):d==0&&t>AG?.62:1);
@@ -130,13 +134,13 @@ const VENDAS=[],PLPG=[],H0=wd(0)==6?990:1050; /* horário de exemplo do Lucas */
     if(st=='feito'){a.pag=um(['pix','pix','pix','credito','credito','debito','dinheiro']);if(rnd()<.17){const p=um(PR.slice(0,7).concat(PR[0],PR[0],PR[1]));a.prods.push([p.id,1,p.preco])}if(rnd()<.12)a.gor=um([5,10,10])}
     add(a);if(d>0)c._fut=1;c._px=d+Math.max(9,Math.round(c.int*(.8+rnd()*.45)));if(d<0&&rnd()<.022)c._fim=1;
     t+=dur;if(rnd()<.1&&!lot)t+=15}}
-  if(d<=0&&!gui){const q=ent(0,2);for(let i=0;i<q;i++){const p=um(PR);VENDAS.push({id:'v'+_id++,d,min:d==0?ent(550,AG-10):ent(560,1060),cli:null,itens:[[p.id,1,p.preco]],pag:um(['pix','credito','dinheiro']),bar:null})}}}};enche();
+  if(d<=0&&!gui){const q=ent(0,2);for(let i=0;i<(NBARB<3?q&&d%3==0?1:0:q);i++){const p=um(PR);VENDAS.push({id:'v'+_id++,d,min:d==0?ent(550,AG-10):ent(560,1060),cli:null,itens:[[p.id,1,p.preco]],pag:um(['pix','credito','dinheiro']),bar:null})}}}};enche();
  CLI.filter(c=>c.plano).forEach(c=>{for(let d=-120+c.pdia;d<=0;d+=30)if(d>=c.desde)PLPG.push({id:'g'+_id++,d,cli:c.id,plano:c.plano,val:pl(c.plano).preco,st:d>-9&&rnd()<.28?'atrasado':'pago'})});
  const s0=_s;gui=1;_s=9907;enche();_s=s0;
 })();
 
 /* Contas da casa: repetem a cada 30 dias */
-const CT=[];[['Aluguel do ponto',4800,-12,'Espaço'],['Recepção (salário e encargos)',3100,-8,'Equipe'],['Impostos',2700,-5,'Impostos'],['Reposição de produtos',1900,-17,'Estoque'],['Energia',980,-10,'Espaço'],['Marketing',850,-20,'Marketing'],['Limpeza e toalhas',920,-3,'Espaço'],['Água e internet',410,-14,'Espaço'],['Manutenção das cadeiras',460,-23,'Espaço']].forEach(([n,v,d,cat])=>{for(let k=-3;k<=1;k++)CT.push({id:'c'+_id++,n,v,d:d+k*30,cat,pago:k<=0,dp:k<=0?d+k*30:null})});
+const CT=[];[['Aluguel do ponto',4800,-12,'Espaço'],['Recepção (salário e encargos)',3100,-8,'Equipe'],['Impostos',2700,-5,'Impostos'],['Reposição de produtos',1900,-17,'Estoque'],['Energia',980,-10,'Espaço'],['Marketing',850,-20,'Marketing'],['Limpeza e toalhas',920,-3,'Espaço'],['Água e internet',410,-14,'Espaço'],['Manutenção das cadeiras',460,-23,'Espaço']].forEach(([n,v,d,cat])=>{if(NBARB<3&&cat=='Equipe')return;if(NBARB<5)v=Math.max(60,Math.round(v*(.1+.18*NBARB)/10)*10);for(let k=-3;k<=1;k++)CT.push({id:'c'+_id++,n,v,d:d+k*30,cat,pago:k<=0,dp:k<=0?d+k*30:null})});
 
 /* Confirmação automática: texto pronto pelo WhatsApp, nos dois planos. O dono escolhe quantas horas antes.
    De noite não sai mensagem: o que cairia entre 21h e 8h sai às 20h do dia anterior ao horário. */
@@ -156,7 +160,15 @@ const lin=memo((d0,d1)=>linhas().filter(l=>l.d>=d0&&l.d<=d1));
 const fat=(d0,d1)=>{const L=lin(d0,d1),f=t=>soma(L.filter(l=>l.tp==t),l=>l.val);const s=f('serv'),p=f('prod'),g=f('plano');return{serv:s,prod:p,plano:g,tot:s+p+g}};
 const atend=memo((d0,d1,b)=>AGS.filter(a=>!a.tipo&&a.d>=d0&&a.d<=d1&&(!b||a.bar==b)));
 const feitos=(d0,d1,b)=>atend(d0,d1,b||'').filter(a=>a.st=='feito');
-const comis=(b,d0,d1)=>{const x=br(b);let s=0;for(const a of feitos(d0,d1,b))s+=(a.plano?REFPLANO:a.valor-a.desc)*x.com;return s+soma(lin(d0,d1).filter(l=>l.tp=='prod'&&l.bar==b),l=>l.val)*COMPROD};
+/* Comissão, linha por linha. t é a porcentagem que valia quando foi feito: a guardada no item (tc) ou a atual do barbeiro.
+   b.com vale para serviços e b.cp guarda a de cada produto; sem nada em b.cp, vale COMPROD. */
+const cpDe=(t,p)=>t.cp?.[p]??COMPROD;
+const comL=memo((b,d0,d1)=>{const x=br(b),L=[],poe=(d,tp,n,pid,q,base,tx)=>L.push({d,tp,t:n,pid,q,base,tx,val:base*tx}),prods=(d,l,t)=>l.forEach(([p,q,v])=>poe(d,'prod',pr(p).n,p,q,v*q,cpDe(t,p)));
+ for(const a of feitos(d0,d1,b)){const t=a.tc||x;poe(a.d,a.plano?'plano':'serv',nomes(a.svs),'',1,a.plano?REFPLANO:a.valor-a.desc,t.com);prods(a.d,a.prods,t)}
+ for(const v of VENDAS)if(v.bar==b&&v.d>=d0&&v.d<=d1)prods(v.d,v.itens,v.tc||x);return L});
+const comis=(b,d0,d1)=>soma(comL(b,d0,d1),l=>l.val);
+/* Muda a porcentagem só daqui para a frente. Devolve a função que desfaz */
+const txMuda=(i,n)=>{const b=br(i),o={com:b.com,cp:b.cp},t={com:b.com,cp:{...b.cp}},m=[...AGS.filter(a=>a.bar==i&&a.st=='feito'&&!a.tc),...VENDAS.filter(v=>v.bar==i&&!v.tc)];m.forEach(a=>a.tc=t);Object.assign(b,n);return()=>{m.forEach(a=>delete a.tc);Object.assign(b,o)}};
 const comisT=(d0,d1)=>soma(BR,b=>comis(b.id,d0,d1)),taxas=(d0,d1)=>soma(lin(d0,d1),l=>l.val*(PG[l.pag]?.[1]||0));
 const contas=(d0,d1)=>CT.filter(c=>c.pago&&c.dp>=d0&&c.dp<=d1);
 const result=(d0,d1)=>{const e=fat(d0,d1),co=comisT(d0,d1),tx=taxas(d0,d1),ct=soma(contas(d0,d1),c=>c.v);return{...e,co,tx,ct,sai:co+tx+ct,res:e.tot-co-tx-ct}};
@@ -187,15 +199,17 @@ const quem=q=>q=='casa'?{n:NOME,casa:1}:q[0]=='b'?{n:br(q.slice(2)).n,img:'a'+br
 const STO=[
  {q:'casa',v:0,it:[{f:'hero',t:'Últimos horários de hoje',ag:1,h:1},{f:'t4',t:'Qual vem no próximo?',enq:['Barba cheia','Rosto limpo'],vt:[31,18],h:3}]},
  {q:'b:rafa',v:0,it:[{f:'t3',t:'Navalha afinada',ag:'rafa',h:2}]},{q:'b:davi',v:0,it:[{f:'t1',t:'Degradê ou tesoura?',enq:['Degradê','Tesoura'],vt:[44,21],h:4}]},{q:'b:gui',v:0,it:[{f:'t2',t:'Finalização do dia',ag:'gui',h:5}]},{q:'c:7',v:0,it:[{f:'corr',t:'Esperando a vez',h:6}]}];
+/* Story de barbeiro que não está na equipe não aparece */
+STO.splice(0,STO.length,...STO.filter(s=>s.q[0]!='b'||BR.some(b=>'b:'+b.id==s.q)));
 
 /* ---------- Estado ---------- */
-const S={eu:null,fila:[],espera:[{cli:9,d:3,bar:'rafa'},{cli:14,d:3,bar:'any'}],reservas:[{id:'r1',cli:12,pid:'ole',ag:null,st:'separado'}],
- notif:[{id:1,g:'Novas',f:['c4','c9'],ic:'heart',t:'<b>Vitor e mais 8</b> curtiram seu comentário',h:'20 min',nova:1},{id:2,g:'Novas',f:['a1'],ic:'cal',t:`<b>Seu horário é hoje às ${hh(H0)}</b> com o Rafa`,h:'2 h',nova:1,ac:'conf'},
+const S={eu:null,fila:[],espera:[{cli:9,d:3,bar:'rafa'},{cli:14,d:3,bar:'any'}].map(e=>({...e})),reservas:[{id:'r1',cli:12,pid:'ole',ag:null,st:'separado'}],
+ notif:[{id:1,g:'Novas',f:['c4','c9'],ic:'joia',t:'<b>Vitor e mais 8</b> curtiram seu comentário',h:'20 min',nova:1},{id:2,g:'Novas',f:['a1'],ic:'cal',t:`<b>Seu horário é hoje às ${hh(H0)}</b> com o Rafa`,h:'2 h',nova:1,ac:'conf'},
   {id:3,g:'Ontem',f:['a2'],ic:'camera',t:'<b>Davi</b> publicou um degradê novo',h:'1 d',th:'p2',ac:'com'},{id:4,g:'Ontem',casa:1,ic:'tag',t:'<b>'+NOME+'</b> abriu a promoção Tarde com desconto',h:'1 d',ac:'promo'},
   {id:5,g:'Esta semana',f:['c7','c12','c2'],ic:'msg',t:'<b>Thiago, Igor e mais 3</b> comentaram no corte do Rafa',h:'3 d',th:'p9',ac:'com'},{id:6,g:'Esta semana',casa:1,ic:'star',t:'Você ganhou <b>1 marca</b> no cartão fidelidade',h:'4 d',ac:'fid'}],
  mod:[{id:'m1',tp:'post',q:'c:5',f:'p12',t:'Corte de hoje, valeu Caio',bar:'caio',s:'corte'},{id:'m2',tp:'denuncia',q:'c:10',post:'p14',t:'Foto mostra outra pessoa sem autorização',de:16}],
  hist:[{q:DONO,t:'Criou a promoção Tarde com desconto',h:'Ontem, 18:12'},{q:DONO,t:'Mudou o preço de Barba de R$ 42 para R$ 45',h:'Ontem, 18:05'},{q:'Rafa Nunes',t:'Fechou a tarde de quinta',h:'Seg, 09:20'}],
  avisos:[{t:'Café novo na recepção',txt:'Chegue dez minutos antes e aproveite.',h:'há 12 dias',n:702}],
  textos:{ola:'Seu horário, no ponto.',conv:'Tem cadeira livre hoje',com:'Comunidade',end:'Endereço de exemplo, 100, Centro',conf:'Fechado. Te esperamos.'},
- prazo:2,aprovar:true,caixa:{aberto:true,troco:200,fecho:null},metaCasa:50000,indic:2,deps:[],dados:{}};
+ prazo:2,aprovar:true,caixa:{aberto:true,troco:200,fecho:null},metaCasa:NBARB<5?soma(BR,b=>b.meta):50000,indic:2,deps:[],dados:{}};
 const OCULTOS=new Set(),BLOQ=new Set();
