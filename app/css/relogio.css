@@ -1,0 +1,14 @@
+/* Relógio do botão Agendar. Entra depois de gestos.css */
+.nb-c.ag-r{margin-top:-34px}
+.nb-c.ag-r .rlg{width:66px;height:66px;background:var(--marca,var(--pt));box-shadow:0 0 0 5px var(--c161617),0 8px 20px #0009,0 0 22px color-mix(in srgb,var(--marca,var(--pt)) 38%,transparent);transition:transform .16s var(--cv)}
+.nb-c.ag-r:active .rlg{transform:scale(.92)}
+.nb-c .rlg g,.nb-c .rlg path[class]{transform-origin:50px 50px}
+.nb-c .rlg path[class]{stroke-linecap:round}
+.nb-c .rlg path{fill:none;stroke:var(--marca-t,#14100c);stroke-linecap:round;stroke-linejoin:round}
+.rlg .rp circle{fill:var(--marca-t,#14100c);opacity:.2;transition:opacity .25s}.rlg .rp .on{opacity:1}
+.nb-c .rlg .rm{stroke-width:3.4;stroke:var(--marca-t,#14100c);transform:none!important}
+.nb-c .rlg .rh{stroke-width:6.4;stroke:var(--marca-t,#14100c);transition:none}
+.nb-c .rlg .ri{stroke-width:4.6;stroke:var(--marca-t,#14100c);transition:none}
+.rlg .rs{transition:transform 1s linear}.rlg .rs path{stroke-width:2}
+.rlg .rc{fill:var(--marca-t,#14100c)}.rlg .rd{fill:var(--marca,var(--pt))}
+@media(max-width:360px){.nb-c.ag-r .rlg{width:60px;height:60px}.nb-c.ag-r{margin-top:-30px}}
