@@ -16,11 +16,12 @@ function pDes(ent){const p=$('#painel'),t=TELAS.find(t=>t[0]==P.s);
  const c=$('#p-ct'),sc=c.scrollTop,ss=$$('.rol',c).map(e=>[e.scrollLeft,e.scrollTop]);c.innerHTML=`<div class="p-pg ${ent?'e-fade':''}" data-s="${P.s}">${Q[P.s]()}</div>`;
  if(ent){c.scrollTop=0;conta(c);const f=$('[data-foco]',c);if(f){const r=f.closest('.rol');if(r){r.scrollLeft=f.offsetLeft-r.clientWidth/2;r.scrollTop=Math.max(0,f.offsetTop-160)}}}else{c.scrollTop=sc;$$('.rol',c).forEach((e,i)=>{if(ss[i]){e.scrollLeft=ss[i][0];e.scrollTop=ss[i][1]}})}}
 X.pAba=n=>{P.ab=n;const c=$('.p-me').scrollTop;pDes();$('.p-me').scrollTop=c};
-X.p=k=>{if(k=='monitor')return X.modo('monitor');P.s=k;P.ab=abaDe(k);SINO.forEach(s=>{if(s.ir==k)s.nova=0});$('#painel').classList.remove('men');pmF();$('#p-k').hidden=true;pDes(1)};
+/* Página que saiu do menu (a secretária virtual muda de página ao ser ativada) abre a visão geral */
+X.p=k=>{if(k=='monitor')return X.modo('monitor');if(!TELAS.some(t=>t[0]==k))k='geral';P.s=k;P.ab=abaDe(k);SINO.forEach(s=>{if(s.ir==k)s.nova=0});$('#painel').classList.remove('men');pmF();X.pkF();pDes(1)};
 X.pMenu=()=>$('#painel').classList.toggle('men');
 X.set=(k,v)=>{P[k]=v===''?'':isNaN(v)?v:+v;pDes()};
 function pm(h,c=''){const m=$('#p-mod');m.hidden=false;m.innerHTML=`<div class="pm-f" data-a="pmFecha"></div><div class="pm ${c}" role="dialog" aria-modal="true"><button class="p-ib pm-x" data-a="pmFecha" aria-label="Fechar">${I('x')}</button>${h}</div>`;const i=$('input,select,textarea',m);if(i&&innerWidth>800)i.focus({preventScroll:true})}
-function pmF(){const m=$('#p-mod');if(m){m.hidden=true;m.innerHTML=''}}X.pmFecha=pmF;
+function pmF(){const m=$('#p-mod');if(m){some(m);m.hidden=true;m.innerHTML=''}}X.pmFecha=pmF;
 X.pSino=()=>{pm(`<h2>Chegou do app</h2><div class="p-ls">${SINO.map(s=>`<button data-a="p:${s.ir=='vaga'?'agenda':s.ir}">${I(s.ic)}<span>${esc(s.t)}</span></button>`).join('')||'<p class="su">Nada novo. Marque um horário como cliente e volte aqui.</p>'}</div>`);SINO.forEach(s=>s.nova=0)};
 const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,n])=>`<button data-a="set:${k}:${v}" class="${String(P[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
 const PERS=[[0,'Hoje'],[6,'7 dias'],[29,'30 dias'],[89,'90 dias']];
@@ -232,7 +233,7 @@ X.pConfM=i=>{const a=ag(i),o=a.conf;muda(a,{conf:1});pmF();fez('Confirmou '+cl(a
 /* ---------- Busca geral ---------- */
 const ACOES=[['Novo horário','plus','novo'],['Fechar horário','lock','pBloq'],['Venda avulsa','bag','pVenda'],['Nova promoção','tag','pPromo'],['Novo aviso','mega','pAviso'],['Nova conta','wallet','pConta'],['Novo produto','box','pProd'],['Chamar clientes de volta','mega','chamar']];
 X.pK=()=>{const k=$('#p-k');k.hidden=false;k.innerHTML=`<div class="pm-f" data-a="pkF"></div><div class="pk"><label>${I('search')}<input id="pk-i" placeholder="Buscar cliente, tela ou ação" autocomplete="off" aria-label="Busca geral"></label><div id="pk-l"></div></div>`;pkL();$('#pk-i').focus()};
-X.pkF=()=>{$('#p-k').hidden=true};
+X.pkF=()=>{const k=$('#p-k');some(k);k.hidden=true};
 function pkL(){const q=limpa($('#pk-i').value.trim()),f=t=>!q||limpa(t).includes(q),b=(a,i,t,s)=>`<button data-a="pkVai:${a}">${i}<span>${esc(t)}</span><small>${s}</small></button>`;const l=[...(q?CLI.filter(c=>f(c.n)).slice(0,6).map(c=>b('fichaC:'+c.id,avC(c),c.n,'Cliente')):[]),...ACOES.filter(a=>f(a[0])).map(a=>b(a[2],I(a[1]),a[0],'Ação')),...TELAS.filter(t=>f(t[2])).map(t=>b('p:'+t[0],I(t[1]),t[2],'Tela')),...(q?PR.filter(p=>p.on&&f(p.n)).map(p=>b('pProd:'+p.id,I('box'),p.n,'Produto')):[]),...(q?linhas().filter(x=>x.cli!=null&&f(cl(x.cli).n)).slice(0,3).map(x=>b('ev:'+(x.ag||''),I('bag'),`${x.t}, ${brl(x.val)}`,'Venda de '+esc(cl(x.cli).n))):[])];$('#pk-l').innerHTML=l.slice(0,24).join('')||'<p>Nada com esse nome.</p>';$('#pk-l button')?.classList.add('on')}
 X.pkVai=(a,...r)=>{X.pkF();X[a](...r.filter(x=>typeof x=='string'))};
 document.addEventListener('keydown',e=>{if($('#painel').hidden)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()=='k'){e.preventDefault();return X.pK()}const k=$('#p-k');if(k&&!k.hidden){const l=$$('#pk-l button'),i=l.findIndex(b=>b.classList.contains('on'));if(e.key=='Escape')X.pkF();else if(e.key=='Enter'){e.preventDefault();l[i]?.click()}else if(/Arrow(Up|Down)/.test(e.key)){e.preventDefault();const n=(i+(e.key=='ArrowDown'?1:-1)+l.length)%l.length;l[i]?.classList.remove('on');l[n].classList.add('on');l[n].scrollIntoView({block:'nearest'})}}else if(e.key=='Escape')pmF();else if(e.key=='Enter'&&e.target.matches('tr[data-a]'))e.target.click()});

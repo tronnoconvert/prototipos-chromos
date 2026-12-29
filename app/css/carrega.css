@@ -1,0 +1,17 @@
+/* Esqueleto da abertura, lugar das fotos e saídas. Usa as cores do tema: não passa por ferramentas/tema.py */
+.ft-e,#tela>.esq :is(i,b),.esq-o,.esq-c{--ft-b:color-mix(in srgb,var(--lume) 9%,var(--g2));background:linear-gradient(100deg,#0000 36%,var(--ft-b) 50%,#0000 64%) 130% 0/260% 100% no-repeat var(--g2);animation:ftBrilho 1.6s ease-in-out 8}
+@keyframes ftBrilho{from{background-position:130% 0}to{background-position:-30% 0}}
+.ft-e,.ft-x{color:#0000}.ft-x{background:var(--g2)}
+/* A tela que sai não recebe toque nem foco */
+.saindo,.saindo *{pointer-events:none!important}
+/* Barras de progresso: crescem com transform, no lugar da largura */
+.mso-b i{width:100%;transform:translateX(calc(var(--v,0%) - 100%));transition:transform .6s var(--cv)}
+.enq .op i{right:0;transform:translateX(calc(var(--v,0%) - 100%));transition:transform .5s var(--cv)}
+/* Abertura (o painel também tem uma classe .esq, por isso o #tela>). Topo, saudação, fotos redondas, cartão e lista, nos lugares da primeira tela */
+#tela>.esq{display:block;padding-top:22px;overflow:hidden}#tela>.esq :is(i,b){display:block;border-radius:8px}
+.esq-t{display:flex;justify-content:space-between;align-items:center;padding:0 18px}.esq-t i{width:132px;height:26px}#tela .esq-t i+i{width:36px;height:36px;border-radius:11px}
+.esq-o{width:62%;height:58px;border-radius:8px;margin:18px 18px 22px}
+.esq-f{display:flex;gap:14px;padding:0 18px 20px}#tela .esq-f i{flex:none;width:66px;height:66px;border-radius:50%}
+.esq-c{height:190px;border-radius:16px;margin:0 14px 24px}
+.esq-l{display:flex;gap:14px;align-items:center;padding:0 18px 14px}#tela .esq-l i{width:58px;height:58px;border-radius:11px;flex:none}.esq-l b{height:20px;flex:1;margin-right:22%}
+@media(max-width:999px){#tela>.esq{padding-top:14px}}

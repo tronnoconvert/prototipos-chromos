@@ -1,0 +1,16 @@
+{
+  "name": "aplicativo-barbearia",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "lint": "biome lint --error-on-warnings",
+    "test": "npm run lint && node --test testes/contrato.test.mjs testes/regras.test.mjs",
+    "telas": "playwright test",
+    "tudo": "npm test && npm run telas"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.63.0"
+  }
+}

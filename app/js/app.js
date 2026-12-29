@@ -3,7 +3,8 @@
 const A={modo:'cliente',pilha:[{t:'inicio'}],folha:null,cheia:null,B:null,entrar:null,vista:'fone'};
 const T={},X={},eu=()=>S.eu==null?null:cl(S.eu);
 const topo=()=>A.pilha[A.pilha.length-1];
-const im=(f,alt='',c='',x='')=>`<img src="${/^[ab]?dono$/.test(f)&&FICHA.fotoDono?FICHA.fotoDono:f.startsWith('data:')||f.startsWith('blob:')?f:RAIZ+'img/'+f+'.webp'}" alt="${esc(alt)}" class="${c}" ${x} draggable="false">`;
+/* Foto já vista volta na hora; a que ainda não veio mostra o esqueleto (carrega.js) */
+const im=(f,alt='',c='',x='')=>{const u=/^[ab]?dono$/.test(f)&&FICHA.fotoDono?FICHA.fotoDono:f.startsWith('data:')||f.startsWith('blob:')?f:RAIZ+'img/'+f+'.webp',[k,q]=ftModo(u);return`<img ${q} src="${u}" alt="${esc(alt)}" class="${c}${k}" ${x} draggable="false">`};
 const inic=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('');
 const av=(o,c='')=>o.casa?`<span class="av casa ${c}">${LOGO()}</span>`:o.img?`<span class="av ${c}">${im(o.img,'')}</span>`:`<span class="av ini ${c}">${esc(inic(o.n))}</span>`;
 const avB=(b,c='')=>av({img:'a'+br(b).f,n:br(b).n},c),avC=(c,k='')=>av({img:c.f,n:c.n},k);
@@ -50,12 +51,12 @@ const raiz=()=>({barbeiro:'bagenda',dono:'dhoje'}[A.modo]||'inicio');
 let _fo0;function folha(fn){if(!A.folha)_fo0=document.activeElement?.dataset?.a;A.folha=fn;A.enF=0;const f=$('#folha');f.classList.remove('sai');f.hidden=false;f.innerHTML=`<div class="fo-f" data-a="fechaFolha"></div><div class="fo" role="dialog" aria-modal="true"><button class="fo-p" data-a="fechaFolha" aria-label="Fechar"></button><div class="fo-c">${fn()}</div></div>`;f.lastElementChild.tabIndex=-1;f.lastElementChild.focus({preventScroll:true})}
 function fechaFolha(){A.folha=null;const f=$('#folha');if(f.hidden)return;f.classList.add('sai');setTimeout(()=>{f.classList.remove('sai');if(!A.folha){f.hidden=true;f.innerHTML='';if(_fo0&&document.activeElement==document.body)$(`#tela [data-a="${CSS.escape(_fo0)}"]`)?.focus({preventScroll:true})}},REDUZ?0:190)}
 function cheia(fn,c=''){A.cheia=fn;const f=$('#cheia');f.hidden=false;f.className=c;f.innerHTML=fn();}
-function fechaCheia(){if(A.aoFechar){const g=A.aoFechar;A.aoFechar=null;g()}A.cheia=null;const f=$('#cheia');f.hidden=true;f.innerHTML=''}
+function fechaCheia(){const f=$('#cheia');some(f);if(A.aoFechar){const g=A.aoFechar;A.aoFechar=null;g()}A.cheia=null;f.hidden=true;f.innerHTML=''}
 function fechaTudo(){fechaFolha();fechaCheia()}
 const REDUZ=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Atualiza tudo que está à vista: o que muda no app aparece no painel e vice-versa */
 function upd(){desenha();if(A.folha)$('.fo-c',$('#folha'))&&($('.fo-c',$('#folha')).innerHTML=A.folha());if(typeof pDes=='function'&&!$('#painel').hidden)pDes();if(typeof mnDes=='function'&&!$('#monitor').hidden)mnDes()}
-let _av;function avisa(t,un){const h=A.vista=='painel'?$('#p-aviso'):$('#aviso');clearTimeout(_av);h.innerHTML=`<div class="tst"><span>${t}</span>${un?'<button data-a="desfaz">Desfazer</button>':''}</div>`;A.un=un;_av=setTimeout(()=>{h.innerHTML='';A.un=null},un?6500:3600)}
+let _av;function avisa(t,un){const h=A.vista=='painel'?$('#p-aviso'):$('#aviso');clearTimeout(_av);h.innerHTML=`<div class="tst"><span>${t}</span>${un?'<button data-a="desfaz">Desfazer</button>':''}</div>`;A.un=un;_av=setTimeout(()=>{const e=$('.tst',h);some(e);e?.remove();A.un=null},un?6500:3600)}
 X.desfaz=()=>{const u=A.un;A.un=null;$$('.tst').forEach(e=>e.remove());if(u){u();V++;upd();avisa('Desfeito')}};
 const QUEMFAZ=()=>A.modo=='barbeiro'?BR[0].n:DONO;
 /* Toda ação da equipe entra no histórico e pode voltar atrás */
@@ -220,7 +221,7 @@ function entSeg(){const e=A.entrar,er=(k,t)=>{e.erro=t;$('#ent-e').textContent=t
  if(dt(0)-D<16*31557600000)e.menor=1;
  const N={id:CLI.length,n:e.nome.trim().replace(/\s+/g,' '),f:null,tel:e.tel,nasc:[a,b,y],cpf:n,int:25,pref:null,plano:null,nota:'',desde:0,fid:0};CLI.push(N);V++;eco(`Cliente novo pelo app: ${N.n}`,'user','clientes');entrou(N)}
 function entrou(c){S.eu=c.id;S.dados[c.id]=1;const f=A.entrar.faz,m=A.entrar.menor;A.entrar=null;fechaCheia();avisa(m?'Conta criada. No app real, menor de idade precisa da autorização do responsável.':ficha(c.id).n?`Olá, ${esc(pnome(c))}. Seus cortes já estão no Perfil.`:`Olá, ${esc(pnome(c))}. Sua conta está pronta.`);f();if(typeof palModos=='function')palModos()}
-X.sair=()=>{S.eu=null;S.notif=S.notif;A.pilha=[{t:'inicio'}];fechaTudo();desenha('e-esq');avisa('Você saiu deste aparelho')};
+X.sair=()=>{S.eu=null;A.pilha=[{t:'inicio'}];fechaTudo();desenha('e-esq');avisa('Você saiu deste aparelho')};
 
 /* ---------- Comunidade ---------- */
 const hT=h=>h<1?'agora':h<24?'há '+h+' h':h<48?'ontem':'há '+Math.floor(h/24)+' dias';
