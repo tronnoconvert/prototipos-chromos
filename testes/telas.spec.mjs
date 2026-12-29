@@ -108,6 +108,20 @@ for(const pagina of paginas())test.describe(pagina,()=>{
     expect(await olha()).toEqual({abriu:true,promete:true,depois:true,convite:true});
   });
 
+  test('aviso da mensalidade: só o dono, só com a ficha ligada, e alerta com 1 dia',async({page})=>{
+    let campo='null';
+    await page.route('**/barbearia.js*',async r=>{const f=await r.fetch();await r.fulfill({response:f,body:await f.text()+`\n;window.BARBEARIA.mensalidade=${campo};`})});
+    const olha=()=>page.evaluate(()=>{const ve=m=>{X.modo(m);return[!!$('#tela .mz2'),!!$('#tela .mz7'),!!$('#fone>.mz-p7')]};return{cliente:ve('cliente'),barbeiro:ve('barbeiro'),dono:ve('dono')}});
+    const nada=[false,false,false],casos=[['null',nada],['{faltam:6}',nada],['{faltam:5}',[true,false,false]],['{faltam:2}',[true,false,false]],['{faltam:1}',[false,true,true]],['{faltam:-2}',[false,true,true]]];
+    for(const[c,dono]of casos){campo=c;await abre(page);expect(await olha(),c).toEqual({cliente:nada,barbeiro:nada,dono})}
+    /* Link que não é https nunca vira endereço */
+    campo="{faltam:1,link:'javascript:alert(1)'}";await abre(page);await page.evaluate(()=>X.modo('dono'));
+    await pulsa(page.locator('#tela .mz'));
+    await expect(page.locator('#folha a.bt')).toHaveCount(0);
+    await pulsa(page.locator('#folha [data-a="mensOk"]'));
+    await expect(page.locator('#tela .mz')).toHaveCount(0);await expect(page.locator('#fone>.mz-p7')).toHaveCount(0);
+  });
+
   test('páginas do painel',async({page})=>{
     await preparaConfere(page);await abre(page);
     const r=await page.evaluate(()=>{
