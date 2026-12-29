@@ -1,0 +1,19 @@
+/* A festa do dinheiro. Entra depois de blocos.css. Sempre escura, nos dois temas, para o verde-limão brilhar */
+#entrou{position:absolute;inset:0;z-index:35;overflow:hidden;background:#060607;color:#f1f1f3;display:grid;place-items:center;text-align:center;cursor:pointer;container-type:size;animation:enAb .12s both}
+#entrou.some{animation:enSome .18s both}@keyframes enAb{from{opacity:0}}@keyframes enSome{to{opacity:0;transform:scale(1.06)}}
+#entrou canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.ent-r{position:absolute;left:50%;top:38%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#c4f02e2e 0 9deg,#0000 9deg 18deg);-webkit-mask:radial-gradient(#000,#0000 38%);mask:radial-gradient(#000,#0000 38%);animation:enRaio .35s .2s cubic-bezier(.2,.8,.3,1) both,enGira 7s linear infinite}@keyframes enRaio{from{opacity:0;scale:.2}}@keyframes enGira{to{rotate:360deg}}
+.ent-f{position:absolute;inset:0;z-index:4;background:#c4f02e;pointer-events:none;animation:enFlash .34s .19s both}@keyframes enFlash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+.ent-c{position:relative;z-index:2;width:100%;padding:0 14px 3cqh;animation:enTreme .38s .2s both}@keyframes enTreme{0%{translate:0}15%{translate:-11px 7px;rotate:-1.4deg}32%{translate:10px -8px;rotate:1.2deg}50%{translate:-7px 5px;rotate:-.7deg}70%{translate:4px -3px}100%{translate:0}}
+.ent-c svg{display:block;width:min(70cqw,42cqh,330px);margin:0 auto;overflow:visible}.ent-c text{font:600 16px var(--fj)}
+.ent-t,.ent-a,.ent-o{fill:none;stroke-width:17}.ent-t{stroke:#2b2b30}.ent-a{stroke:#c4f02e;stroke-linecap:round;stroke-dasharray:590.6;stroke-dashoffset:var(--ate);filter:drop-shadow(0 0 9px #c4f02e99);animation:enAnel .45s .24s cubic-bezier(.2,.9,.3,1) both}@keyframes enAnel{from{stroke-dashoffset:var(--de)}}
+.ent-o{stroke:#c4f02e;stroke-width:9;opacity:0;animation:enOnda .55s .2s cubic-bezier(.1,.7,.3,1)}.ent-o.d{stroke:#fff;stroke-width:5;animation-delay:.3s}@keyframes enOnda{0%{opacity:1;scale:.7}100%{opacity:0;scale:3.4}}
+.ent-ok circle{fill:#c4f02e}.ent-ok path{fill:none;stroke:#14100c;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:92;animation:enCerto .2s .36s ease-out both}@keyframes enCerto{from{stroke-dashoffset:92}}.ent-ok{animation:enMola .36s .2s both}@keyframes enMola{0%{scale:0}45%{scale:1.42}72%{scale:.9}100%{scale:1}}
+.ent-p{opacity:0;animation:enBate .22s cubic-bezier(.6,0,.9,.4)}@keyframes enBate{0%{opacity:1;translate:0 420px;scale:5;rotate:-50deg}100%{opacity:1;translate:0;scale:1.5;rotate:8deg}}
+.ent-v{display:block;margin-top:2.5cqh;font:600 min(92px,calc(164cqw/var(--n)))/1 var(--fj);color:#c4f02e;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 34px #c4f02e80;animation:enNum .42s .2s both}@keyframes enNum{0%{scale:0;rotate:-9deg}45%{scale:1.5;rotate:4deg}72%{scale:.94}100%{scale:1}}
+.ent-c p{font-size:18px;font-weight:600;margin-top:1.6cqh;animation:enSobe .22s .42s both}.ent-c small{display:block;font-size:15px;color:#b4b4bb;margin-top:5px;animation:enSobe .22s .48s both}@keyframes enSobe{from{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:reduce){#entrou,#entrou *{animation:none!important}.ent-f,.ent-o,#entrou canvas{display:none}}
+/* O aviso com Desfazer espera a festa terminar */
+#fone:has(#entrou:not(.some)) :is(#aviso,.mf){visibility:hidden}
+/* Na página Vender, o aviso fica acima do botão Receber */
+#fone:has(.vd-b) #aviso{bottom:186px}
