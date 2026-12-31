@@ -1,6 +1,6 @@
 /* Testes de tela: abre o aplicativo de verdade no navegador, em 340, 390 e 1440 pixels. */
 import {test as base,expect} from '@playwright/test';
-import {ENDERECO,paginas} from './servidor.mjs';
+import {APP,ENDERECO,paginas} from './servidor.mjs';
 
 /* Toda página aberta aqui é vigiada: erro de código, arquivo que falta, botão sem função e pedido para outro endereço reprovam.
    A data começa sempre na terça-feira, 10 de março de 2026, 10h, e anda normalmente.
@@ -57,7 +57,7 @@ async function marca(page){
   await expect(page.locator('#tela .mk-h')).toBeVisible();
   /* Amanhã: não depende de quantas horas ainda sobram hoje */
   await page.locator('#tela [data-a="bDia:1"]').click();
-  await page.locator('#tela .mk-h button').first().click();
+  await page.locator('#tela .mk-h [data-a^="bHora:"]').first().click();
   await pulsa(page.locator('#tela [data-a="bSegue"]'));
   await expect(page.locator('#tela h1',{hasText:'Tudo certo?'})).toBeVisible();
   const pedido=await page.evaluate(()=>({d:A.B.d,ini:A.B.ini,svs:[...A.B.svs]}));
@@ -67,6 +67,8 @@ async function marca(page){
   await expect(page.locator('#tela .okt')).toContainText(await page.evaluate(m=>hh(m),pedido.ini));
   /* O horário entrou na agenda da casa, uma vez, para o cliente da demonstração */
   expect(await page.evaluate(p=>AGS.filter(a=>a.cli===S.eu&&a.d===p.d&&a.ini===p.ini&&a.st==='ok'&&String(a.svs)==='corte').length,pedido)).toBe(1);
+  /* Este botão nasce onde estava o Confirmar: toque em menos de 350 ms conta como toque duplo e não vale */
+  await page.waitForTimeout(400);
   await page.getByRole('button',{name:'Voltar ao início'}).click();
   await expect(page.locator('#tela .scr[data-t="inicio"]')).toBeVisible();
 }
@@ -251,6 +253,10 @@ for(const pagina of paginas())test.describe(pagina,()=>{
     await page.evaluate(()=>{for(let i=0;i<60;i++)setTimeout(()=>{throw new Error('n'+i)})});
     await expect.poll(async()=>(await ultimo()).o).toContain('n59');
     expect(await page.evaluate(()=>window.ERROS.length)).toBe(50);
+    /* Um erro que se repete sem parar não apaga os outros */
+    await page.evaluate(()=>{for(let i=0;i<80;i++)setTimeout(()=>{throw new Error('igual')})});
+    await expect.poll(async()=>(await ultimo()).n).toBe(80);
+    expect(await page.evaluate(()=>window.ERROS.some(e=>e.o.includes('n59')))).toBe(true);
   });
 
   test('arquivo do aplicativo que quebra ao carregar fica registrado',async({page,vigia})=>{
@@ -262,4 +268,26 @@ for(const pagina of paginas())test.describe(pagina,()=>{
     expect(e.some(x=>x.q==='arquivo'&&/icones\.js$/.test(x.o))).toBe(true);
     expect(e.some(x=>x.q==='js'&&/quebrou/.test(x.o))).toBe(true);
   });
+});
+
+/* Defeitos que o aplicativo de verdade mostrou e que também existiam aqui */
+test('valor com ponto, barra até 100%, toque duplo e fundo parado',async({page})=>{
+  await page.goto(paginas()[0]);await expect(page.locator('#tela .scr')).toBeVisible();
+  await page.evaluate(()=>{X.modo('painel');X.p('fin');X.pConta()});await page.locator('#ct-n').fill('Reforma');await page.locator('#ct-v').fill('1.500');
+  expect(await page.evaluate(()=>document.querySelector('.p-sh').inert)).toBe(true);
+  await page.evaluate(()=>{const b=document.querySelector('[data-a=ctOk]');b.click();b.click();X.ctOk()});expect(await page.evaluate(()=>CT.filter(c=>c.n=='Reforma').map(c=>c.v))).toEqual([1500]);
+  await expect.poll(()=>page.evaluate(()=>document.querySelector('.p-sh').inert)).toBe(false);
+  await page.evaluate(()=>{CT.push({id:'grande',n:'Obra',v:900000,d:0,cat:'Outros',pago:true,dp:0});P.per=0;V++;X.p('fin')});
+  const w=await page.evaluate(()=>[...document.querySelectorAll('#painel .p-pg [style*="width:"]')].map(e=>parseFloat(e.style.width)));expect(w.length).toBeGreaterThan(0);expect(Math.max(...w)).toBeLessThanOrEqual(100);
+});
+
+test('nenhuma tela, folha ou janela fala de caixa ou gaveta',async({page})=>{
+  await page.goto(APP);await page.waitForFunction(()=>typeof X=='object'&&typeof Q=='object');
+  const ruins=await page.evaluate(()=>{
+    const r=[],R=/\bcaixa\b|gaveta|\btroco\b|\bbateu\b/i,ve=(n,h)=>{const d=document.createElement('div');d.innerHTML=String(h);const t=d.textContent+[...d.querySelectorAll('[aria-label],[placeholder]')].map(e=>' '+(e.getAttribute('aria-label')||'')+' '+(e.placeholder||'')).join('');/* "na caixa" do kit é a embalagem do produto */const m=t.replace(/Óleo, balm e pente na caixa/g,'').match(new RegExp('.{0,30}('+R.source+').{0,30}','i'));if(m)r.push(n+': '+m[0])};
+    let n=0;for(const[k,f]of[...Object.entries(T).map(([k,f])=>['T.'+k,f]),...Object.entries(Q).map(([k,f])=>['Q.'+k,f])])try{ve(k,f());n++}catch{}
+    for(const modo of['dono','painel'])for(const a of['pConta','pVenda','gasto','pagar:'+CT.find(c=>!c.pago)?.id,'fin:'+AGS.find(x=>!x.tipo&&x.st=='chegou')?.id]){try{X.modo(modo);const[k,...v]=a.split(':');X[k]?.(...v);ve(modo+' '+a,document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g,''));fechaTudo()}catch{}}
+    if(typeof PASSOS!='undefined')ve('apresentação',JSON.stringify(PASSOS));
+    return{r,n,cx:'caixa'in S,q:'caixa'in Q}});
+  expect(ruins.r).toEqual([]);expect(ruins.n).toBeGreaterThan(15);expect([ruins.cx,ruins.q]).toEqual([false,false]);
 });

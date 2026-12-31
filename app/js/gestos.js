@@ -34,7 +34,7 @@ function alvo(){
 const volte=()=>{const f=alvo();if(!f)return false;f();setTimeout(sinc);return true};
 
 /* Botão ou gesto de voltar do aparelho */
-const hist=self===top&&matchMedia('(pointer:coarse)').matches;let marca=false;
+const hist=self===top&&(REAL||matchMedia('(pointer:coarse)').matches);let marca=false;
 function sinc(){if(hist&&!marca&&alvo())try{history.pushState({cq:1},'');marca=true}catch{}}
 if(hist){
  document.addEventListener('click',()=>setTimeout(sinc,60));
@@ -77,7 +77,7 @@ document.addEventListener('touchmove',e=>{
   if(g.st)g.eixo=ax>ay?'sx':dy>0?'sy':'n';
   else if(dx>0&&ax>ay*1.5){const h=rola(g.alvo,1);g.eixo=h&&(h.scrollLeft>2||g.x>36)||!alvo()?'n':'x'}
   else if(dy>0&&ay>ax*1.5&&fo&&(noTopo||g.alvo.closest('.fo-p')))g.eixo='f';
-  else if(dy>0&&ay>ax*1.5&&!fo&&g.alvo.closest('#tela')&&$('#tela').scrollTop<=0&&noTopo&&!A.B)g.eixo='p';
+  else if(dy>0&&ay>ax*1.5&&!fo&&g.alvo.closest('#tela')&&$('#tela').scrollTop<=0&&noTopo&&!A.B)g.eixo=REAL&&puxa?.classList.contains('gira')?'n':'p';
   else g.eixo='n';
   if(g.eixo=='n')return limpa();
   g.el=g.eixo=='x'?peca_(g.alvo,fo):g.eixo=='f'?fo:g.eixo=='sy'?$('.st-w'):g.eixo=='p'?$('#tela .scr'):null;
@@ -88,6 +88,13 @@ document.addEventListener('touchmove',e=>{
  if(g.eixo=='f'||g.eixo=='sy')g.el.style.transform=`translateY(${Math.max(0,dy)}px)`;
  if(g.eixo=='p'){const p=g.pux=Math.min(90,Math.max(0,dy)*.45);g.el.style.transform=`translateY(${p}px)`;puxa.style.opacity=Math.min(1,p/40);puxa.style.setProperty('--p',Math.min(100,p/60*100));puxa.classList.toggle('ok',p>=60)}
 },{passive:false});
+
+/* No real, puxar busca no servidor, e o aviso diz o que deu. A tela só é refeita no fim, para não pular embaixo do dedo */
+const DISSE={ok:'Atualizado',rede:'Sem internet. Mostrando o que já estava aqui.',erro:'Não deu para atualizar agora. Mostrando o que já estava aqui.'};
+async function buscaP(el){
+ const t=topo();A.toque=1;const[r]=await Promise.all([TR.busca().catch(()=>'erro'),new Promise(f=>setTimeout(f,REDUZ?50:650))]);A.toque=0;
+ const f=()=>{puxa.remove();puxa.className=''},s=$('#tela .scr');if(!s||topo()!=t){el.style.transform='';f();return}
+ s.style.transform='translateY(56px)';solta(s,'none',()=>{f();if(!A.folha&&!A.cheia)desenha();if(DISSE[r])avisa(DISSE[r])})}
 
 const fim=e=>{
  if(!g)return;
@@ -109,7 +116,7 @@ const fim=e=>{
  if(q.eixo=='sx'){if(!anulou&&Math.abs(dx)>45)dx<0?X.stProx():X.stAnt();return}
  if(q.eixo=='p'){
   if(anulou||q.pux<60)return solta(el,'none',()=>puxa.remove());
-  puxa.classList.add('gira');el.style.transform='translateY(56px)';
+  puxa.classList.add('gira');el.style.transform='translateY(56px)';if(REAL)return void buscaP(el);
   setTimeout(()=>{const s=$('#tela .scr'),f=()=>{puxa.remove();puxa.className=''};if(s!=el)return f();solta(s,'none',()=>{f();if(!A.folha&&!A.cheia)desenha();avisa('Atualizado')})},REDUZ?50:650)}
 };
 document.addEventListener('touchend',fim,{passive:false});

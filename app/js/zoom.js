@@ -10,12 +10,12 @@ const zVar=()=>AGV!='foco'&&AGV!='semana',zDias=(z=ZG)=>!zVar()?1:z<.6?3:z<.76?2
 /* Com mais de um dia na tela, a letra para de diminuir para continuar legível */
 const zEf=()=>zDias()==3?.64:zDias()==2?.74:zDuas()?.86:ZG;
 const zNome=(z=ZG)=>zDias(z)>1?zDias(z)+' dias':zDuas(z)?'2 semanas':Math.round(z*100)+'%';
-const zProx=(d,n)=>{const r=[d];for(let x=d+1;r.length<n&&x<=27;x++)if(jornada('rafa',x))r.push(x);return r};
+const zProx=(d,n)=>{const r=[d];for(let x=d+1;r.length<n&&x<=27;x++)if(jornada(EUB,x))r.push(x);return r};
 const zCol=d=>AGV=='lista'?`<div class="las">${agTudo(d).map(x=>agLinha(d,x)).join('')||agNada(d)}</div>`:AGT[AGV](d);
 const zCtl=c=>`<div class="${c}" role="group" aria-label="Tamanho da agenda"><button data-a="zMenos" aria-label="Diminuir" ${ZG<=zMin()?'disabled':''}>${I('menosz')}</button><output aria-live="polite">${zNome()}</output><button data-a="zMais" aria-label="Aumentar" ${ZG>=ZP[ZP.length-1]?'disabled':''}>${I('plus')}</button></div>`;
 IC.menosz='<path d="M5 12h14"/>';
 {const h=T.bagenda;T.bagenda=()=>{let o=h();const d=A.bd,i=o.indexOf('</div>',o.indexOf('class="bj-r"'))+6;let cab=o.slice(0,i),c=o.slice(i);const n=zDias(),z=zEf();
- if(n>1){const D=zProx(d,n),q=soma(D,x=>agDia(x).filter(a=>!a.tipo).length);cab=cab.replace(/(class="bj-r"><span>)[^<]*/,`$1${q} atendimentos em ${D.length} dias`)+`<div class="za">${agAcao(d)}</div>`}
+ if(n>1){const D=zProx(d,n),q=soma(D,x=>agDia(x).filter(a=>!a.tipo).length);cab=cab.replace(/(class="bj-r"><span>)[^<]*/,`$1${conte(q,'atendimento','atendimentos')} em ${D.length} dias`)+`<div class="za">${agAcao(d)}</div>`}
  if(n>1)c=`<div class="zd zd${n}">${zProx(d,n).map(x=>`<section class="bj-t bj-${AGV}_"><button class="zd-t ${x==d?'on':''}" data-a="bdia:${x}">${x==0?'Hoje':cap(SE3[wd(x)])}<b>${dt(x).getDate()}</b></button>${zCol(x)}</section>`).join('')}</div>${tem('ia')?'':iaLin()}`;
  if(AGV=='semana'){const f='</div></div><div class="tt">';if(zDuas()&&d+7<=27){const s=AGT.semana(d+7),g=s.slice(s.indexOf('<div class="bj-7">'),s.indexOf(f)).replace('class="on','class="').replace('aria-pressed="true"','aria-pressed="false"')+'</div>',fim=s.match(/<header>[\s\S]*?<b>([\s\S]*?)<\/b><button/)[1].split(' a ')[1];c=c.replace(f,'</div>'+g+f.slice(6)).replace(/ a \d+ de [^<]*<\/b><button/,` a ${fim}</b><button`)}
   else if(ZG>1.2){let k=0;const s=d-(wd(d)+6)%7;c=c.replace(/<div style="height:250px">([\s\S]*?)<\/div>/g,(m,q)=>{const l=agDia(s+k++);let j=0;return m.replace(q,q.replace(/><\/i>/g,()=>{const a=l[j++];return`>${a.tipo||a.dur<45?'':esc((a.para||cl(a.cli).n).split(' ')[0])}</i>`}))})}

@@ -1,5 +1,6 @@
 /* Regras de negócio puras. Os valores esperados foram feitos à mão, com a conta ao lado. */
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {carrega} from './regras.mjs';
@@ -134,4 +135,33 @@ test('mensalidade: 447 até 5 barbeiros, 50 por barbeiro a mais, presente vale 1
   const {IAV,planoV}=new Function(`${linha}return{IAV,planoV}`)();
   assert.deepEqual([1,5,6,8].map(planoV),[447,447,497,597]);
   assert.deepEqual([IAV.ia,IAV.bar,IAV.vale],[850,100,15]);
+});
+
+/* Combo: a tela faz a mesma conta de servidor/app/combo.ts */
+const casaCombo=(...mais)=>{const d=carrega();d.SV.length=0;for(const[id,n,preco,dur,bars=['rafa','davi']]of[['a1','Corte',50,30],['a2','Barba',40,30],['a3','Sobrancelha',20,15],...mais])d.SV.push({id,n,preco,dur,bars,on:true,foto:'',txt:''});return d};
+const vira=(d,svs,b)=>[...d.emCombo(svs,b)].sort().join('+');
+test('combo com outro id entra no lugar das partes, com o preço e a duração dele',()=>{
+  const d=casaCombo(['x9','Corte e barba',80,50]);assert.equal(vira(d,['a1','a2']),'x9');assert.equal(d.duracao(d.emCombo(['a1','a2'])),50);assert.equal(vira(d,['a1','a2','a3']),'a3+x9');assert.equal(vira(d,['a1','a3']),'a1+a3');
+});
+test('três serviços: vale o combo dos três',()=>{const d=casaCombo(['x3','Corte e barba e sobrancelha',90,60]);assert.equal(vira(d,['a1','a2','a3']),'x3');assert.equal(vira(d,['a2','a3']),'a2+a3')});
+test('três serviços com o combo de dois também cadastrado: o mesmo preço em qualquer ordem de toque',()=>{const d=casaCombo(['x9','Corte e barba',80,50],['x3','Corte e barba e sobrancelha',90,60]);for(const l of[['a1','a2','a3'],['a3','a1','a2'],['a2','a3','a1'],['x9','a3']])assert.deepEqual([...d.juntaC(l)],['x3'],l.join())});
+test('combo mais caro, desligado ou que o barbeiro não faz não entra',()=>{
+  assert.equal(vira(casaCombo(['x9','Corte e barba',95,50]),['a1','a2']),'a1+a2');const d=casaCombo(['x9','Corte e barba',80,50,['davi']]);assert.equal(vira(d,['a1','a2'],'rafa'),'a1+a2');assert.equal(vira(d,['a1','a2'],'davi'),'x9');assert.equal(vira(d,['a1','a2'],'any'),'x9');d.SV.at(-1).on=false;assert.equal(vira(d,['a1','a2']),'a1+a2');
+});
+test('combo com a promoção do dia: o desconto é sobre o combo',()=>{const d=casaCombo(['x9','Corte e barba',80,50]);assert.equal(d.precoDe(d.emCombo(['a1','a2']),VAZIO,840,{id:9999}).val,68)});
+test('duas mil casas sorteadas: a tela e o servidor escolhem os mesmos serviços',{skip:!existsSync(new URL('../servidor/app/combo.ts',import.meta.url))},()=>{
+  const cod=stripTypeScriptTypes(readFileSync(new URL('../servidor/app/combo.ts',import.meta.url),'utf8')).replace(/^export /gm,''),{emCombo:srv,cobreTudo:srvC}=new Function(cod+';return{emCombo,cobreTudo}')();
+  let sem=7;const R=n=>(sem=(sem*48271)%2147483647)%n,N=['Corte','Barba','Sobrancelha','Acabamento','Pigmentação'],LIGA=[' e ',' + ',', ',' com ','/'],d=carrega();let trocou=0;
+  for(let k=0;k<2000;k++){const sv=N.map((n,i)=>({id:'s'+i,n:i||R(3)?n:'Corte de cabelo',preco:10+R(60),dur:30,on:true,bars:['rafa','davi'].filter(()=>R(5))}));
+    for(let c=0;c<R(6);c++){const l=N.filter(()=>R(2)).slice(0,4);if(l.length>1)sv.push({id:'c'+c,n:(R(5)?'':'Combo: ')+l.join(LIGA[R(5)])+(R(9)?'':[' infantil',' (só terça)',' sem lavar'][R(3)]),...(R(5)?{}:{partes:R(4)?['s0','s1','s2','s3','c0'].filter(()=>R(2)):[]}),preco:15+R(80),dur:40,on:!!R(8),bars:['rafa','davi'].filter(()=>R(6))})}
+    d.SV.length=0;d.SV.push(...sv);const p=sv.filter(s=>s.on&&(s.id[0]==="s"?R(5):!R(6))).map(s=>s.id),bar=['rafa','davi',undefined][R(3)],a=[...d.emCombo(p,bar)],b=srv({sv:sv.filter(s=>s.on),br:[...d.BR].map(x=>({id:x.id}))},p,bar);assert.deepEqual([...a].sort(),[...b].sort(),JSON.stringify([p,bar,sv]));if(b!==p)trocou++;
+    const ids=sv.filter(()=>R(2)).map(s=>s.id);assert.equal(d.cobreTudo(p,ids),srvC(sv.filter(s=>s.on),p,ids),'plano '+JSON.stringify([p,ids,sv]));
+    /* O que a tela manda, já trocado, o servidor não troca de novo, nem com um barbeiro escolhido depois */const f=[...d.juntaC(p,bar)],C={sv:sv.filter(s=>s.on),br:[...d.BR].map(x=>({id:x.id}))};for(const q of bar?[bar]:[undefined,'rafa','davi'])assert.deepEqual([...srv(C,f,q)].sort(),[...f].sort(),JSON.stringify([p,f,q,sv]))}
+  assert.ok(trocou>150,'poucas trocas para provar algo: '+trocou);
+});
+
+test('dinheiro: "1.500" são mil e quinhentos, e o que deixa dúvida não vira valor',()=>{
+  const{dinheiro,dinT,din0}=carrega();for(const[t,v]of[['1.500',1500],['1.500,00',1500],['1500',1500],['15,5',15.5],['1.5',1.5],['R$ 30',30],['R$ 1.234.567,89',1234567.89],['0',0],['0,50',.5],[' 45 ',45]])assert.equal(dinheiro(t),v,t);
+  for(const t of['','  ','-30','1.50.0','1,500','1.500.00','abc','1e3','0.500','12,',null,undefined])assert.ok(Number.isNaN(dinheiro(t)),String(t));
+  for(const v of[0,1,1500,15.5,1234.56])assert.equal(dinheiro(dinT(v)),v);assert.equal(dinT(null),'');assert.equal(din0(''),0);assert.ok(Number.isNaN(din0('x')));
 });

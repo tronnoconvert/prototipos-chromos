@@ -14,6 +14,10 @@ export const paginas=()=>{
   return lojas.length?lojas.map(d=>`/${d}/`):['/'];
 };
 
+/* O aplicativo sem ficha nenhuma, só no mãe. No repositório de uma barbearia, a página dela */
+export const MAE=existsSync(join(RAIZ,'app/index.html'));
+export const APP=MAE?'/app/index.html':paginas()[0];
+
 const TIPOS={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 
 export const servidor=()=>createServer((pedido,resposta)=>{

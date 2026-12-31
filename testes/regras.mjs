@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import vm from 'node:vm';
 import {RAIZ} from './servidor.mjs';
 
-export const NOMES=['FICHA','NOMEC','DA','LETRA','NBARB','UM','esc','brl','brl0','hh','durT','diaT','diaL','dma','falta','wd','aberto','feriado','jornada','cabe','livres','faz','precoDe','cobre','add','muda','tira','ag','comis','comL','txMuda','taxas','fat','result','cfQ','cfMsg','nomes','tabela','duracao','pnome','quem','SV','BR','PR','CLI','POSTS','STO','S','AGS','VENDAS','CT'];
+export const NOMES=['dinheiro','dinT','din0','FICHA','NOMEC','DA','LETRA','NBARB','UM','esc','brl','brl0','hh','durT','diaT','diaL','dma','falta','wd','aberto','feriado','jornada','cabe','livres','faz','precoDe','cobre','emCombo','juntaC','cobreTudo','add','muda','tira','ag','comis','comL','txMuda','taxas','fat','result','cfQ','cfMsg','nomes','tabela','duracao','pnome','quem','SV','BR','PR','CLI','POSTS','STO','S','AGS','VENDAS','CT'];
 
 export function carrega(barbearia={}){
   const agora=new Date(2026,2,10,10).getTime();

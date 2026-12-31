@@ -5,6 +5,7 @@ const celular=(width,height)=>({viewport:{width,height},hasTouch:true,isMobile:t
 export default defineConfig({
   testDir:'testes',
   testMatch:'*.spec.mjs',
+  testIgnore:'real/**',
   fullyParallel:true,
   workers:4,
   retries:0,

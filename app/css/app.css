@@ -300,3 +300,7 @@ body{background:var(--c0a0a0b);color:var(--cf1f1f3)}#palco{background:radial-gra
 [data-a^="iaOp:"],[data-a^="vou:"],#tela .bt,#tela button[data-a^="go:barb"]{min-height:44px}#tela button[data-a^="coment:"]:not(.pa *){min-height:44px}#folha .fo-p{height:44px;margin-bottom:0}
 /* Janela baixa: a lista da direita rola e o celular não sai do centro */
 #palco{grid-template-rows:minmax(0,1fr)}.k-dir{max-height:100%;overflow-y:auto;scrollbar-width:none;padding:14px 0}
+.ia-q dt{flex:0 1 auto;min-width:0}.ia-q dd{flex:none}.ia-q dt small{display:block;white-space:normal;color:var(--sub);font-size:13px;line-height:1.3}
+.chk span small{display:block;color:var(--sub);font-size:13.5px}
+/* Barbearia de uma pessoa só: o campo do barbeiro some e o vizinho ocupa a linha */
+fieldset[hidden]{display:none!important}.dois:has(>input[type=hidden]){grid-template-columns:1fr}

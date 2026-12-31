@@ -13,7 +13,6 @@
 .mk-c{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:14px;padding:13px 16px 14px;background:var(--g1);border-top:1px solid var(--ln);box-shadow:0 30px 0 var(--g1)}.mk-c>div{flex:1;line-height:1.25}.mk-c b{display:block;font:500 20px/1.2 var(--fj)}.mk-c span{font-size:14px;color:var(--sub)}.mk-c small{display:block;font-size:12px;line-height:1.3;color:var(--sub)}.mk-c .bt,.mk-ok .bt{position:relative;min-width:134px;min-height:52px;font-size:16.5px;background:var(--mk);color:var(--mkt);animation:mkp 1.5s ease-in-out infinite}.mk-c .bt::after,.mk-ok .bt::after{content:'';position:absolute;inset:0;border-radius:inherit;border:2.5px solid var(--mk);animation:mko 1.5s ease-out infinite;pointer-events:none}
 @keyframes mkp{50%{transform:scale(1.045)}}@keyframes mko{0%{transform:scale(1);opacity:.85}80%,100%{transform:scale(1.13,1.36);opacity:0}}
 .mk-p{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:11px 14px;border-radius:12px;background:var(--g1);line-height:1.3}.mk-p span{flex:1}.mk-p b{display:block;font-weight:600}.mk-p small{font-size:13.5px;color:var(--sub)}.mk-p>i{position:relative;width:46px;height:28px;flex:none;border-radius:14px;background:color-mix(in srgb,var(--sub) 45%,var(--g1));transition:background .2s}.mk-p>i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.mk-p.on>i{background:var(--sim)}.mk-p.on>i::after{transform:translateX(18px)}
-.mk-q{margin-top:14px}.mk-q b{display:block}
 @media(max-width:360px){.mk{padding-inline:10px}.mk-d{--g:5px}.mk-b{margin-inline:-10px;padding-inline:10px;scroll-padding:10px}.mk-h{gap:6px}.mk-h button{font-size:19px}.mk-h small{font-size:12px;letter-spacing:-.03em}.mk-c{gap:9px;padding-inline:12px}.mk-c .bt{min-width:116px}.mk-c b{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.mk-c .bt,.mk-ok .bt,.mk-c .bt::after,.mk-ok .bt::after,.mk-r{animation:none}.mk-c .bt::after,.mk-ok .bt::after{opacity:0}}
 /* Topo com passo e linha de andamento; fundo preto do layout aprovado */
@@ -27,3 +26,10 @@
 .s7-d button{border-bottom:0}
 /* Horários: só a hora, sem texto embaixo */
 .per .hr small,.mk-h small{display:none}.per .hr{display:grid;place-items:center}
+/* Lista de espera: hora certa ou faixa */
+.mk-h .mk-sv{min-height:0;padding:14px 0;background:none;font:inherit;font-size:14px;color:var(--sub)}
+button.mk-q{display:block;width:100%;min-height:44px;margin-top:8px;padding:8px 4px;text-align:center;font-size:14px;line-height:1.35;color:var(--sub);text-wrap:balance}button.mk-q u{text-underline-offset:3px}
+.esp-d{margin-top:14px}.esp-d .okp{margin:0 0 6px}
+.esp-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0 12px}.esp-m button{min-height:48px;padding:4px;border-radius:11px;background:var(--c2b2b2e);text-align:center;font-size:15px;line-height:1.2;transition:background .18s,color .18s,transform .12s}.esp-m button:active{transform:scale(.97)}.esp-m .on{background:var(--mk);color:var(--mkt);font-weight:600}
+.esp-c{animation:sobe .22s var(--cv)}.esp-l{display:flex;align-items:center;gap:12px}.esp-l p{flex:1;margin:0;line-height:1.3}.esp-l small{display:block;color:var(--sub);font-size:14px}.esp-l .bt{flex:none}
+@media(prefers-reduced-motion:reduce){.esp-c{animation:none}.esp-m button{transition:none}}
