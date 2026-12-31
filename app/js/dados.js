@@ -43,7 +43,8 @@ const horas0=()=>{const l=REAL?(HOR?.hor||[]).filter(h=>h.on):[];return l.length
 /* O que precisa ser refeito quando vira o dia (só no real) */
 const VIRA=[];
 /* Número novo: no real precisa ser único no mundo, e começa por letra para servir em seletor */
-const novoId=p=>REAL?p+crypto.randomUUID():p+Date.now();
+/* No protótipo é a hora; dois criados no mesmo instante não podem sair iguais */
+let idUlt=0;const novoId=p=>REAL?p+crypto.randomUUID():p+(idUlt=Math.max(Date.now(),idUlt+1));
 const SV0=[
  {id:'corte',n:'Corte',dur:45,preco:60,foto:'s_corte',txt:'Máquina e tesoura, lavagem inclusa'},
  {id:'combo',n:'Corte e barba',dur:75,preco:95,foto:'s_combo',txt:'O completo, com toalha quente'},

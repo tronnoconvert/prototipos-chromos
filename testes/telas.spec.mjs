@@ -167,6 +167,21 @@ for(const pagina of paginas())test.describe(pagina,()=>{
     await expect(page.locator('#tela')).not.toContainText(/qualquer (um|barbeiro)|\bdono\b/i);
   });
 
+  test('cadastro: "Usar exemplo" preenche as seis etapas e cada pessoa tem o seu número',async({page})=>{
+    await abre(page);
+    for(const eu of[0,1]){
+      await page.evaluate(eu=>{X.modo('cadastro');Object.assign(CZ,czNovo());if(eu)CZ.eq=[{...czEq(),n:'',dono:1}];czDes()},eu);
+      for(let p=0;p<6;p++){
+        await page.evaluate(p=>{CZ.p=p;czDes()},p);
+        await page.locator('#cheia [data-a="czEx"]').click();
+        await expect(page.locator('#cheia .cz h1')).toBeVisible();
+        if(p==4){const q=await page.evaluate(()=>CZ.eq.map(e=>[e.id,e.n]));
+          expect(await page.locator('#cheia .cz-e [data-cz$=".n"]').count()).toBe(q.length);
+          expect(q.every(([id,n])=>id&&n)).toBe(true);expect(new Set(q.map(x=>x[0])).size).toBe(q.length)}
+      }
+    }
+  });
+
   test('cadastro: "Você também corta ou realiza o procedimento?" liga e guarda o nome',async({page})=>{
     await abre(page);
     await page.evaluate(()=>{X.modo('cadastro');CZ.p=4;czDes()});
