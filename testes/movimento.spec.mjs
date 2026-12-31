@@ -134,7 +134,8 @@ test('fechar duas vezes seguidas não deixa camada presa nem bloqueia o toque',a
 test('a cópia mantém o tema e não repete animação de entrada',async({page})=>{
   await abre(page);
   await page.evaluate(()=>{X.tema('claro');S.eu=null;pedeCPF(()=>{})});
-  await page.waitForTimeout(700);
+  /* Espera a entrada acabar de verdade: em máquina lenta, um tempo fixo pega a animação no meio */
+  await page.waitForFunction(()=>{const f=document.querySelector('#cheia form');return f&&document.querySelector('#cheia').getAnimations({subtree:true}).every(a=>a.playState!='running'||a.effect.getComputedTiming().iterations==Infinity)&&getComputedStyle(f).opacity=='1'});
   const r=await page.evaluate(async()=>{const cor=s=>getComputedStyle(document.querySelector(s)).color,bg=s=>getComputedStyle(document.querySelector(s)).backgroundColor,a=[cor('#cheia h1'),bg('#cheia')];fechaCheia();const b=[cor('.saindo h1'),bg('.saindo')],an=document.querySelector('.saindo').getAnimations({subtree:true}).filter(x=>x.animationName&&x.playState=='running').length,f=getComputedStyle(document.querySelector('.saindo form'));return{a,b,an,op:f.opacity,tr:f.transform}});
   expect(r.b).toEqual(r.a);
   expect(r).toMatchObject({an:0,op:'1',tr:'none'});
