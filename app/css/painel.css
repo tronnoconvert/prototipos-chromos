@@ -129,3 +129,5 @@ fieldset.ds{display:flex;gap:6px;flex-wrap:wrap}.ds legend{margin-bottom:6px}.ds
 .mk-q,.ordb{margin-top:14px}
 /* Tela baixa, ou com a faixa do WhatsApp no alto: o menu rola, e "Minha conta" fica sempre inteira embaixo */
 .p-me>.p-eu{position:sticky;bottom:0;flex:none;z-index:1;box-shadow:0 18px 0 var(--c101012),0 -10px 14px var(--c101012)}
+/* Mensagens prontas: liga e desliga, com o texto embaixo */
+.rc-s{margin-top:14px}.rc-s>.su{margin-bottom:12px}.rc-i{border-top:1px solid var(--c242428);padding:8px 0 14px}.rc-i .pe_{border:0}.rc-t{margin:4px 0 0;max-width:560px;padding:10px 14px;border-radius:13px 13px 13px 4px;background:var(--c333337);font-size:15px;line-height:1.4;overflow-wrap:anywhere}.rc-i .pe_:not(.on)+.rc-t{opacity:.45}
