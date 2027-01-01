@@ -38,3 +38,13 @@ test('cadastro rápido e o do painel também marcam bebida',async({page},info)=>
   await page.evaluate(()=>{X.modo('painel');X.p('prods');X.pProd()});await page.locator('#pp-n').fill('Suco');await page.locator('#pp-p').fill('8');await page.locator('#pp-c').fill('3');await page.locator('#p-mod #pr-bal').check();await page.locator('#p-mod [data-a^=ppOk]').click();
   expect(await page.evaluate(()=>{const p=PR.find(p=>p.n==='Suco');return[p.balcao,prC().includes(p)]})).toEqual([true,false]);
 });
+/* Pedido de 01/01/2027: "adicionar novos produtos também, inclusive com fotos, caso eles queiram" */
+test('produto novo já nasce com foto, e sem foto fica o desenho',async({page},info)=>{
+  const png={name:'f.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')};
+  const tem=n=>page.evaluate(n=>!!PR.find(p=>p.n===n).img,n);
+  await abre(page,'dono');await page.evaluate(()=>{go('dserv');X.siEd('p')});await page.locator('#si-n').fill('Cera');await page.locator('#si-p').fill('30');
+  await page.locator('#folha [data-foto="fp:1"]').first().setInputFiles(png);await expect(page.locator('#folha #fp-v img')).toHaveCount(1);await page.locator('#folha form').evaluate(f=>f.requestSubmit());expect(await tem('Cera')).toBe(true);
+  await page.evaluate(()=>X.cProd());await expect(page.locator('#folha #fp-v img')).toHaveCount(0);await page.locator('#np-n').fill('Gel');await page.locator('#np-p').fill('15');await page.locator('#np-c').fill('8');await page.evaluate(()=>X.prOk());expect(await tem('Gel')).toBe(false);
+  if(info.project.name!=='1440')return;
+  await page.evaluate(()=>{X.modo('painel');X.p('prods');X.pProd('pom')});await page.locator('#p-mod [data-foto="fp:1"]').first().setInputFiles(png);await expect(page.locator('#p-mod #fp-v img')).toHaveCount(1);await page.locator('#p-mod [data-a^=ppOk]').click();expect(await tem('Pomada matte')).toBe(true);
+});
