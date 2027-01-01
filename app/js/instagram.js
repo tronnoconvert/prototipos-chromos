@@ -10,6 +10,8 @@ const igIc=(u,quem,c='')=>igB(u,quem,'ig-i '+c,I('insta'));
 const igFaixa=(u,quem,t)=>igB(u,quem,'ig-f',`${I('insta')}<span><b>${esc(t)}</b><small>${u==IGEX?'@perfil.de.exemplo':'@'+esc(u)}</small></span>${I('next')}`);
 X.igEx=()=>folha(()=>`<h2>Instagram</h2><p class="su">Aqui é um perfil de exemplo. No aplicativo da barbearia, este toque abre o Instagram de verdade.</p>${bt('fechaFolha','Entendi','pri')}`);
 /* Onde aparece: início, Feed, perfil do cliente, horário confirmado e página do barbeiro */
-{const h=T.inicio;T.inicio=()=>h()+(prepara()?'':`<div class="ig-p">${igFaixa(igCasa(),DA,'Siga a barbearia no Instagram')}</div>`)}
+/* No início vem logo antes dos barbeiros, com o nome da casa */
+const igSiga=()=>{const n=String(FICHA.nome||'').trim();return`Siga a ${/barbearia/i.test(n)?n:'barbearia '+n} no Instagram`.replace(/ +/g,' ')};
+{const h=T.inicio;T.inicio=()=>{const o=h(),i=prepara()?-1:o.indexOf('<div class="tt"><h2>Barbeiro'),f=i<0?'':igFaixa(igCasa(),DA,igSiga());return f?o.slice(0,i)+`<div class="ig-p">${f}</div>`+o.slice(i):o}}
 {const h=T.perfil;T.perfil=()=>{const o=h(),i=o.indexOf('<div class="mn">');return i<0?o:o.slice(0,i)+`<div class="ig-p">${igFaixa(igCasa(),DA,'Instagram da barbearia')}</div>`+o.slice(i)}}
 {const h=T.ok;if(h)T.ok=p=>{const o=h(p),f=igFaixa(igCasa(),DA,'Siga a barbearia no Instagram');return f?o+`<div class="ig-p">${f}</div>`:o}}

@@ -45,7 +45,7 @@ const preparaConfere=page=>page.addInitScript(largura=>{
 },page.viewportSize().width);
 
 const TELAS_DE={
-  cliente:['inicio','barb','horarios','agendar','ok','comu','post','notif','prod','perfil','hist','fid','plano','indica','salvos','priv','ia'],
+  cliente:['inicio','barb','horarios','agendar','ok','comu','post','notif','prod','perfil','hist','fid','plano','indica','salvos','priv','ia','avs'],
   barbeiro:['bagenda','bcom','comu','feed','rbarb','academy','mat','jornada','vender'],
   dono:['dhoje','dagenda','dfin','dmod','dserv','dcom','dcomb','dtaxa','comu','feed','jornada','vender']
 };
