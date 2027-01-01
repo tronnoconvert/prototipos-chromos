@@ -33,3 +33,8 @@ button.la.cm-p{text-align:left}.la.cm-p em{font:500 18px var(--fj);font-style:no
 .zd3 .la.bl .bt,.zd3 .l-b>.i,.zd3 .bl-v span:not(.mot-l){display:none!important}.zd3 .l-b{padding-inline:6px!important;gap:6px!important}.zd3 .l-b>span,.zd3 .bl-v b{overflow:hidden;text-overflow:ellipsis}.zd .l-b small{display:block;margin:0}
 /* Folha mais alta que a tela: o que rola não aparece embaixo do botão preso */
 .fo .bt.fx{box-shadow:0 0 0 12px var(--c1e1e20),0 26px 0 12px var(--c1e1e20)}
+
+/* Fechar mais horários: os períodos já somados, o aberto em destaque */
+.bl-l{display:grid;gap:8px;margin:0;padding:0;list-style:none}.bl-l li{display:flex;align-items:center;border:1px solid var(--ln);border-radius:10px;overflow:hidden}.bl-l li.on{border-color:var(--mk);box-shadow:inset 0 0 0 1px var(--mk)}
+.bl-l li>button:first-child{flex:1;min-width:0;min-height:48px;padding:8px 12px;text-align:left;display:grid;align-content:center;gap:1px}.bl-l b{font-weight:600;font-size:15px}.bl-l span{font-size:13px;color:var(--sub)}.bl-l span:empty{display:none}.bl-l .ib{flex:none}
+.bt.bl-mais{border:1px dashed var(--sub);background:none}.bt.bl-mais:disabled{opacity:.45}
