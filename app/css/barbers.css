@@ -1,0 +1,9 @@
+/* Comunidade Barbers e a escolha de onde publicar */
+.rd-c h1{font-size:clamp(20px,6.2vw,25px);white-space:nowrap}
+.rd-t{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:0 16px 14px}.rd-t p{color:var(--sub);font-size:14px;line-height:1.35;flex:1}.rd-t button{display:flex;gap:4px;align-items:center;min-height:44px;font-weight:600;font-size:14.5px;white-space:nowrap}.rd-t .i{width:17px;height:17px}
+.nb span{text-align:center;line-height:1.08}
+.ond{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0}.ond legend{font-size:14.5px;color:var(--sub);padding:0 0 8px}
+.ond button{display:flex;gap:12px;align-items:center;width:100%;min-height:62px;padding:9px 14px;border-radius:12px;background:var(--g2);text-align:left;transition:box-shadow .2s}.ond button>span{flex:1;line-height:1.3;min-width:0}.ond b{display:block;font-weight:600;font-size:16px}.ond small{color:var(--sub);font-size:13.5px}
+.ond button>i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--c77777d);display:grid;place-items:center;flex:none}.ond i .i{width:14px;height:14px;stroke-width:3}
+.ond .on{box-shadow:inset 0 0 0 2px var(--marca,var(--pt))}.ond .on>i{background:var(--marca,var(--pt));color:var(--marca-t,#17100d);box-shadow:none}
+.nq{white-space:nowrap}#p-mod .ond legend{padding-bottom:10px}

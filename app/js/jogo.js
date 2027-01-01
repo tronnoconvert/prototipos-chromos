@@ -11,7 +11,7 @@ const IAN='Secretária virtual com IA';
 const temPres=()=>REAL?!!window.PRESV?.():FICHA.presenteIA;
 const IAV={base:447,inc:5,mais:50,ia:850,bar:100,conv:300,pac:[300,100],desc:100,vale:15,atraso:[4,10]},planoV=n=>IAV.base+IAV.mais*Math.max(0,n-IAV.inc);
 const PLN={gestao:'App de Agendamento e Gestão',completo:'App de Agendamento + Secretária virtual com IA'};
-const JG={dia:15,pd:0,pedido:0,mini:0,v:0,p0:POSTS.length,r0:PROMO.length,vb:0,vd:0};
+const JG={dia:15,pd:0,pedido:0,mini:0,v:0,p0:POSTS.length+RPOSTS.length,r0:PROMO.length,vb:0,vd:0};
 /* Presentes que o dono define */
 /* No real nada vem ligado: só vale o que o dono guardou */
 const PRC={on:!REAL,k:'pct10',mimo:REAL?'':'Uma bebida por conta da casa',dias:15,quem:'todos',eq:REAL?'':'Almoço por conta da casa'};
@@ -85,7 +85,7 @@ X.presCli=presCli;X.presUsa=()=>{fechaCheia();X.agendar()};
 const jgMes=()=>dt(0).getFullYear()+'-'+(dt(0).getMonth()+1),jgK=()=>'cq-j:'+NET.e+':'+(A.modo=='barbeiro'?EUB:'dono');
 const jgDias=()=>{const s=new Set(),h=dt(0).getDate();for(const a of AGS)if(a.st=='feito'&&a.d<0&&a.d>-h&&(A.modo!='barbeiro'||a.bar==EUB))s.add(a.d);return s.size};
 const jgAb=()=>{if(!REAL)return A.modo=='barbeiro'?JG.vb:JG.vd;try{return localStorage.getItem(jgK())==jgMes()?1:0}catch{return 0}};
-const missoes=()=>{const post={ic:'image',t:'Publique um corte de hoje',n:REAL?+POSTS.some(p=>p.q==euQ()&&p.h<24):Math.min(1,Math.max(0,POSTS.length-JG.p0)),de:1,a:'novoPost',b:'Publicar'};
+const missoes=()=>{const post={ic:'image',t:'Publique um corte de hoje',n:REAL?+POSTS.some(p=>p.q==euQ()&&p.h<24):Math.min(1,Math.max(0,POSTS.length+RPOSTS.length-JG.p0)),de:1,a:'novoPost',b:'Publicar'};
  if(A.modo=='barbeiro'){const l=doDia(0,EUB).filter(a=>!a.tipo&&vivo(a)),q=Math.min(5,l.length),sn=l.find(a=>!cl(a.cli).nota),an=Math.min(3,new Set(l.map(a=>a.cli)).size),px=l.filter(a=>a.st!='feito').sort((a,b)=>a.ini-b.ini)[0];return[{ic:'scissors',t:`Finalize ${conte(q,'atendimento','atendimentos')}`,n:Math.min(q,l.filter(a=>a.st=='feito').length),de:q,a:px?'atende:'+px.id:'',b:'Abrir'},{ic:'note',t:`Anote o corte de ${conte(an,'cliente','clientes')}`,n:Math.min(an,l.filter(a=>cl(a.cli).nota).length),de:an,a:sn?'atende:'+sn.id:'',b:'Anotar'},...(tem('comunidade')?[post]:[])].filter(m=>m.de)}
  const l=doDia(0).filter(a=>!a.tipo&&vivo(a)),k=l.filter(a=>!['nao','muda'].includes(pres(a))).length;return[{ic:'check',t:'Todos os clientes de hoje confirmados',n:k,de:l.length,a:tem('monitor')?'modo:monitor':'aba:dagenda',b:'Ver quem falta'},{ic:'tag',t:'Crie uma promoção para horário vazio',n:REAL?+PROMO.some(p=>p.on):Math.min(1,Math.max(0,PROMO.length-JG.r0)),de:1,a:'cPromo',b:'Criar'},...(tem('comunidade')?[post]:[])].filter(m=>m.de)};
 const marcas=()=>Math.min(12,(REAL?jgDias():A.modo=='barbeiro'?9:8)+missoes().filter(m=>m.n>=m.de).length);
