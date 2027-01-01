@@ -15,8 +15,11 @@ test('perfil escrito na equipe e no cadastro vira link do Instagram; escrito err
   expect(await salva('"><img src=x>')).toBeUndefined();
   expect(await salva('https://www.instagram.com/perfil.teste/?hl=pt')).toBe('perfil.teste');
   await page.evaluate(()=>{CZ.op.insta='casa.teste';X.modo('cliente');go('barb',BR[0].id)});
-  const a=page.locator('#tela a.ig-f');await expect(a).toHaveAttribute('href','https://www.instagram.com/perfil.teste/');await expect(a).toHaveAttribute('rel','noopener noreferrer');
+  const a=page.locator('#tela .rv-c a.ig');await expect(a).toHaveAttribute('href','https://www.instagram.com/perfil.teste/');await expect(a).toHaveAttribute('rel','noopener noreferrer');
   await page.evaluate(()=>go('inicio'));await expect(page.locator('#tela a.ig-f')).toHaveAttribute('href','https://www.instagram.com/casa.teste/');
+  /* Um cartão só, logo antes dos barbeiros, com o nome da barbearia */
+  await expect(page.locator('#tela .ig-p')).toHaveCount(1);await expect(page.locator('#tela .ig-p')).toContainText(/Siga a .*barbearia.* no Instagram/i);
+  expect(await page.locator('#tela .ig-p').evaluate(x=>x.nextElementSibling.textContent)).toMatch(/^Barbeiro/);
   /* Cartão na cor de destaque da barbearia, e o texto com a cor que se lê em cima dela */
   expect(await page.locator('#tela .ig-p .ig-f').evaluate(x=>{const d=document.createElement('i');d.style.cssText='background:var(--mk);color:var(--mkt)';x.append(d);const a=getComputedStyle(x),b=getComputedStyle(d),c=getComputedStyle(x.querySelector('small')),r=a.backgroundColor===b.backgroundColor&&a.color===b.color&&c.color===b.color;d.remove();return r})).toBe(true);
 });
