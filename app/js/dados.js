@@ -212,7 +212,7 @@ if(!REAL)(function(){
 })();
 
 /* Contas da casa: repetem a cada 30 dias */
-const CT=[];if(!REAL)[['Aluguel do ponto',4800,-12,'Espaço'],['Recepção (salário e encargos)',3100,-8,'Equipe'],['Impostos',2700,-5,'Impostos'],['Reposição de produtos',1900,-17,'Estoque'],['Energia',980,-10,'Espaço'],['Marketing',850,-20,'Marketing'],['Limpeza e toalhas',920,-3,'Espaço'],['Água e internet',410,-14,'Espaço'],['Manutenção das cadeiras',460,-23,'Espaço']].forEach(([n,v,d,cat])=>{if(NBARB<3&&cat=='Equipe')return;if(NBARB<5)v=Math.max(60,Math.round(v*(.1+.18*NBARB)/10)*10);for(let k=-3;k<=1;k++)CT.push({id:'c'+_id++,n,v,d:d+k*30,cat,pago:k<=0,dp:k<=0?d+k*30:null})});
+const CT=[];if(!REAL)[['Aluguel do ponto',4800,-12,'Espaço'],['Recepção (salário e encargos)',3100,-8,'Equipe'],['Impostos',2700,-5,'Impostos'],['Reposição de produtos',1900,-17,'Estoque'],['Energia',980,-10,'Espaço'],['Marketing',850,-20,'Marketing'],['Limpeza e toalhas',920,-3,'Espaço'],['Água e internet',410,-14,'Espaço'],['Manutenção das cadeiras',460,-23,'Espaço']].forEach(([n,v,d,cat])=>{if(NBARB<3&&cat=='Equipe')return;if(NBARB<5)v=Math.max(60,Math.round(v*(.1+.18*NBARB)/10)*10);for(let k=-3;k<=1;k++){const i='c'+_id++,rp=/^(Reposição|Manutenção)/.test(n)?'':'m';CT.push({id:i,n,v,d:d+k*30,cat,pago:k<=0,dp:k<=0?d+k*30:null,...(rp&&k>0?{rp,sr:i,d0:d+k*30,vz:1}:{})})}});
 
 /* Confirmação automática: texto pronto pelo WhatsApp, nos dois planos. O dono escolhe quantas horas antes.
    De noite não sai mensagem: o que cairia entre 21h e 8h sai às 20h do dia anterior ao horário. */
