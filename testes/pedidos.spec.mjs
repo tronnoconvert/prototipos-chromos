@@ -66,3 +66,24 @@ test('cliente não vê motivo nenhum, em nenhuma tela da marcação',async({page
   test.skip(!cel(info));await abre(page,'barbeiro');const[d]=await livre(page);await page.evaluate(d=>{for(const b of BR)for(const[a,z]of vagos(b.id,d))poeBloq(b.id,d,a,z-a,'Curso','SEGREDO-XK42');X.modo('cliente');iniciaB();A.B.svs=[SV.find(s=>s.on).id];A.B.d=d;A.B.passo=3;go('agendar')},d);
   await expect(page.locator('#tela .scr').last()).toBeVisible();const h=await page.locator('#fone').innerHTML();expect(h).not.toContain('SEGREDO-XK42');expect(await page.locator('#tela').innerText()).not.toMatch(/Curso|motivo/i);
 });
+test('fechar mais horários no celular: soma quantos quiser, tira um, fecha todos de uma vez e desfaz tudo junto',async({page},info)=>{
+  test.skip(!cel(info));const erros=[];page.on('pageerror',e=>erros.push(e.message));
+  for(const modo of['barbeiro','dono']){await abre(page,modo);const[d]=await livre(page),fo=page.locator('#folha'),li=fo.locator('.bl-l li'),n=()=>page.evaluate(()=>AGS.filter(a=>a.tipo=='bloq').length);
+    await page.evaluate(()=>{for(const a of AGS)if(a.d>0)a.st='cancelado'});const n0=await n();await page.evaluate(d=>X.cHora(''+d),d);await expect(li).toHaveCount(0);
+    for(let k=2;k<=6;k++){await fo.locator('[data-a=blMais]').click();await expect(li).toHaveCount(k);await expect(fo.locator('[data-a=blOk]')).toHaveText(`Fechar ${k} horários`)}
+    expect(await li.evaluateAll(l=>l.every(e=>e.scrollWidth<=e.clientWidth+1))).toBe(true);await li.first().locator('[data-a^=blSai]').click();await expect(li).toHaveCount(5);
+    /* Mudar o dia de um não mexe nos outros, e dois iguais não fecham duas vezes */
+    const antes=await li.allInnerTexts();await li.nth(1).locator('button').first().click();const alvo=await page.evaluate(()=>A.bl.l[0]);await page.evaluate(a=>{Object.assign(A.bl,a);blR()},alvo);const dep=await li.allInnerTexts();expect(dep[2]).toBe(antes[2]);await expect(fo.locator('[data-a=blOk]')).toHaveText('Fechar 4 horários');
+    await fo.locator('#bl-m').fill('Viagem');await fo.locator('[data-a=blOk]').click();await expect(fo).toBeHidden();expect(await n()).toBe(n0+4);
+    expect(await page.evaluate(()=>AGS.filter(a=>a.tipo=='bloq'&&a.mot=='Viagem').every((a,i,l)=>l.every((b,j)=>i==j||a.bar!=b.bar||a.d!=b.d||a.ini+a.dur<=b.ini||b.ini+b.dur<=a.ini)))).toBe(true);expect(await page.evaluate(()=>S.hist[0].t)).toMatch(/^Fechou 4 horários: .*;.*Motivo: Viagem$/s);
+    await page.locator('#aviso button').first().click();expect(await n()).toBe(n0)}
+  expect(erros).toEqual([]);
+});
+test('fechar mais horários no painel: soma, troca, tira e fecha todos, sem repetir nem fechar cliente',async({page},info)=>{
+  test.skip(cel(info));const erros=[];page.on('pageerror',e=>erros.push(e.message));await abre(page,'painel');await page.evaluate(()=>{let d=1;while(!jornada(BR[0].id,d))d++;P.d=d;X.p('agenda');X.pBloq()});
+  const m=page.locator('#p-mod'),li=m.locator('.bl-l li'),n=()=>page.evaluate(()=>AGS.filter(a=>a.tipo=='bloq').length),gente=()=>page.evaluate(()=>AGS.filter(a=>!a.tipo&&vivo(a)).length),n0=await n(),g0=await gente();await expect(li).toHaveCount(0);if(await m.locator('#fe-b option').count()>1)await m.locator('#fe-b').selectOption({index:1});
+  for(let k=2;k<=5;k++){await m.locator('[data-a=feMais]').click();await expect(li).toHaveCount(k)}await expect(m.locator('[data-a=feOk]')).toHaveText('Fechar 5 horários');
+  await li.nth(1).locator('button').first().click();const di=await m.locator('#fe-d option').nth(8).getAttribute('value');await m.locator('#fe-d').selectOption(di);await li.first().locator('button').first().click();await expect(m.locator('#fe-d')).not.toHaveValue(di);await li.nth(4).locator('[data-a^=feSai]').click();await expect(li).toHaveCount(4);
+  await m.locator('[data-a=feOk]').click();await expect(m).toBeHidden();expect(await n()).toBeGreaterThan(n0);expect(await gente()).toBe(g0);
+  expect(await page.evaluate(()=>{const l=AGS.filter(a=>a.tipo=='bloq'&&a.d>0);return l.every((a,i)=>l.every((b,j)=>i==j||a.bar!=b.bar||a.d!=b.d||a.ini+a.dur<=b.ini||b.ini+b.dur<=a.ini))})).toBe(true);expect(erros).toEqual([]);
+});

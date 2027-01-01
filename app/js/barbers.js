@@ -34,14 +34,14 @@ const publicaR=p=>{const x={id:novoId('rd'),rede:1,h:0,l:0,eu:false,sal:false,co
 
 /* A tela da equipe */
 const telaRede=()=>{const l=redeV();return`<header class="cab-c rd-c"><h1>Comunidade Barbers</h1><div>${temaI('ib im1')}<button class="ib mais" data-a="criar" aria-label="Criar">${I('plus')}</button></div></header>
- <div class="rd-t"><p>Só barbeiros e donos, de todas as barbearias.</p><button data-a="go:feed">Ver o Feed${I('next')}</button></div>
+ <div class="rd-t"><p>Comunidade exclusiva para barbeiros</p><button data-a="go:feed">Ver o Feed${I('next')}</button></div>
  <div class="feed">${l.map(post).join('')||`<div class="vaz">${I('image')}<h2>Nada publicado ainda</h2><p>Seja o primeiro a mostrar um trabalho.</p></div>`}${l.length?`<p class="dica">${REAL?'Você chegou ao fim.':'Você chegou ao fim. Publicações de exemplo.'}</p>`:''}</div>`};
 /* Quem é o barbeiro: barbearia, cidade e os trabalhos dele */
 T.rbarb=q=>{const b=quemR(q),l=redeV().filter(p=>p.q==q);return cab(b.dono?'Dono':'Barbeiro')+`<div class="pf-c">${av(b,'gg')}<div><h2>${esc(b.n)}${SELV(b)}</h2><p>${esc([b.loja,b.cid].filter(Boolean).join(', '))}</p>${b.esp?`<p>${esc(b.esp)}</p>`:''}</div>${igIc(q[0]=='r'?(REAL?'':IGEX):q[0]=='b'?igBar(br(q.slice(2))):igCasa(),'de '+b.n)}</div><div class="tt"><h2>Trabalhos</h2></div>${l.length?`<div class="mos tr">${l.map(p=>`<button data-a="verPost:${p.id}" aria-label="Abrir foto">${im(p.f,'')}</button>`).join('')}</div>`:`<div class="vaz">${I('image')}<h2>Nada publicado ainda</h2></div>`}`};
 X.verBarb=(a,b)=>go('rbarb',b==null?a:a+':'+b);
 
 /* Onde publicar: a equipe escolhe, o cliente publica sempre no Feed */
-const ONDE=[['rede','team','Comunidade Barbers','Só barbeiros e donos, de todas as barbearias'],['feed','grid','Feed','Seus clientes veem']];
+const ONDE=[['rede','team','Comunidade Barbers','Exclusiva para barbeiros'],['feed','grid','Feed','Seus clientes veem']];
 const ondeB=(v,a)=>`<fieldset class="ond"><legend>Onde publicar?</legend>${ONDE.map(([k,i,n,d])=>`<button type="button" data-a="${a}:${k}" class="${v==k?'on':''}" aria-pressed="${v==k}">${I(i)}<span><b>${n}</b><small>${d}</small></span><i>${v==k?I('check'):''}</i></button>`).join('')}</fieldset>`;
 /* Já vem escolhido só quando a pessoa está dentro de um dos dois. De outra tela, ela decide */
 const ondeIni=()=>!REDE||!daEquipe()?'feed':{comu:'rede',rbarb:'rede',feed:'feed'}[topo().t]||null;
