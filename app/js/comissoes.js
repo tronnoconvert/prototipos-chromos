@@ -14,7 +14,7 @@ const cmTudo=k=>BR.reduce((t,b)=>{const c=cmConta(b.id,k);return{tot:t.tot+c.tot
 if(!REAL)[-2,-1].forEach(k=>{const d=cmMes(k+1).d0+4;if(d<=0)BR.forEach(b=>{const c=cmConta(b.id,k);if(c.tot>0)CP.push({id:'cp'+k+b.id,b:b.id,m:cmMes(k).k,d,val:c.tot,fm:'pix',obs:''})})});
 /* Porcentagem dos produtos em texto: "10%" ou "8% a 15%" */
 const pcN=v=>String(+(v*100).toFixed(1)).replace('.',',')+'%';
-const pctProd=b=>{if(!PR.length)return pcN(b.com||0);const l=PR.map(p=>cpDe(b,p.id)),a=Math.min(...l),z=Math.max(...l);return a==z?pcN(a):`${pcN(a)} a ${pcN(z)}`};
+const pctProd=b=>{const P=PR.filter(p=>!soCasa(p));if(!P.length)return pcN(b.com||0);const l=P.map(p=>cpDe(b,p.id)),a=Math.min(...l),z=Math.max(...l);return a==z?pcN(a):`${pcN(a)} a ${pcN(z)}`};
 {
 A.cm=0;const soDono=()=>A.modo=='dono'||A.vista=='painel';
 const abre=f=>A.vista=='painel'?pm(f()):folha(f),fecha=()=>{if(A.vista=='painel')pmF();else fechaFolha()};
@@ -49,12 +49,12 @@ X.cmApaga=i=>{const n=CP.findIndex(x=>x.id==i);if(n<0||!soDono())return;const c=
 let TXD=null;const txIni=i=>{const b=br(i);abreF('barbeiros',b);TXD={b:i,com:pcN(b.com).slice(0,-1),cp:Object.fromEntries(PR.map(p=>[p.id,pcN(cpDe(b,p.id)).slice(0,-1)]))}};
 const nPc=t=>{t=String(t).trim().replace(',','.');return/^\d+(\.\d+)?$/.test(t)&&+t<=100?+t/100:NaN},ganha=(p,t)=>{const n=nPc(t);return n>=0?'recebe '+brl(cent(p.preco*n)):'confira a porcentagem'};
 const cPc=(k,v,n)=>`<span class="cm-i"><input data-tx="${k}" inputmode="decimal" maxlength="5" autocomplete="off" value="${esc(v)}" aria-label="${esc(n)}, porcentagem"><i>%</i></span>`;
-const corpoTx=i=>{if(TXD?.b!=i)txIni(i);const b=br(i);return`<div class="cm-t"><div class="cm-l"><div><b>Serviços</b><small>Corte, barba e os outros</small></div>${cPc('com',TXD.com,'Serviços')}</div><h2>Produtos</h2><div class="cm-l"><div><b>Todos de uma vez</b><small>Põe a mesma em todos abaixo</small></div>${cPc('todos','','Todos os produtos')}</div>${PR.map(p=>`<div class="cm-l"><div><b>${esc(p.n)}</b><small>${brl(p.preco)}, <span data-gx="${p.id}">${ganha(p,TXD.cp[p.id])}</span></small></div>${cPc(p.id,TXD.cp[p.id],p.n)}</div>`).join('')}<p class="su">Vale daqui para a frente. O que ${esc(b.c)} já fez fica com a porcentagem antiga.</p>${bt('txOk:'+i,'Salvar porcentagens','pri pr')}</div>`};
+const corpoTx=i=>{if(TXD?.b!=i)txIni(i);const b=br(i);return`<div class="cm-t"><div class="cm-l"><div><b>Serviços</b><small>Corte, barba e os outros</small></div>${cPc('com',TXD.com,'Serviços')}</div><h2>Produtos</h2><div class="cm-l"><div><b>Todos de uma vez</b><small>Põe a mesma em todos abaixo</small></div>${cPc('todos','','Todos os produtos')}</div>${[0,1].map(z=>{const l=PR.filter(p=>soCasa(p)==!!z);return(z&&l.length?'<h2>Bebidas</h2>':'')+l.map(p=>`<div class="cm-l"><div><b>${esc(p.n)}</b><small>${brl(p.preco)}, <span data-gx="${p.id}">${ganha(p,TXD.cp[p.id])}</span></small></div>${cPc(p.id,TXD.cp[p.id],p.n)}</div>`).join('')}).join('')}<p class="su">Vale daqui para a frente. O que ${esc(b.c)} já fez fica com a porcentagem antiga.</p>${bt('txOk:'+i,'Salvar porcentagens','pri pr')}</div>`};
 T.dtaxa=i=>cab('Porcentagens, '+esc(br(i).c))+corpoTx(i);
 X.txAbre=i=>{TXD=null;pm(`<h2>Porcentagens, ${esc(br(i).c)}</h2>`+corpoTx(i))};
 {const g=X.go;X.go=(t,p)=>{if(t=='dtaxa')TXD=null;if(/^d(com|comb|taxa)$/.test(t)&&A.modo!='dono')return;if(t=='dcom')A.cm=0;g(t,p)}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.tx;if(!k||!TXD)return;const v=e.target.value,r=e.target.closest('.cm-t'),poe=(i,t)=>{TXD.cp[i]=t;const s=$(`[data-gx="${i}"]`,r);if(s)s.textContent=ganha(pr(i),t)};
- if(k=='com')TXD.com=v;else if(k=='todos'){if(nPc(v)>=0)PR.forEach(p=>{poe(p.id,v);$(`[data-tx="${p.id}"]`,r).value=v})}else poe(k,v)});
+ if(k=='com')TXD.com=v;else if(k=='todos'){if(nPc(v)>=0)PR.filter(p=>!soCasa(p)).forEach(p=>{poe(p.id,v);$(`[data-tx="${p.id}"]`,r).value=v})}else poe(k,v)});
 X.txOk=i=>{if(!soDono()||TXD?.b!=i)return;const com=nPc(TXD.com),cp=Object.fromEntries(Object.entries(TXD.cp).map(([k,v])=>[k,nPc(v)]));if(!(com>=0)||Object.values(cp).some(v=>!(v>=0)))return avisa('Use números de 0 a 100');
  const o=soM(br(i),{com,cp}),un=txMuda(i,o);TXD=null;if(A.vista=='painel')pmF();else volta();fez(`Mudou as porcentagens de ${br(i).c}`,un)};
 /* Lançar um gasto pelo celular */

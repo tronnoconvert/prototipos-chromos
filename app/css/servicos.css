@@ -1,5 +1,5 @@
 /* Serviços e produtos do dono. Cores já pelas variáveis do tema: não passa por ferramentas/tema.py */
-.si{padding:4px 14px 24px}.si-a{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--g1)}.si-a button{text-align:center;min-height:42px;border-radius:9px;font-weight:600;color:var(--sub)}.si-a .on{background:var(--lume);color:var(--bg)}
+.si{padding:4px 14px 24px}.si-a{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:var(--g1)}.si-a button{text-align:center;min-height:42px;border-radius:9px;font-weight:600;color:var(--sub)}.si-a .on{background:var(--lume);color:var(--bg)}
 .si-d{display:flex;gap:12px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--g2);font-size:14.5px;line-height:1.35;color:var(--sub)}.si-d .i{flex:none;color:var(--ptx)}.si-d b{display:block;color:var(--lume);font-size:15.5px}
 .si-n{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:12px;border-radius:12px;font-weight:600;border:1.5px dashed color-mix(in srgb,var(--lume) 38%,transparent)}
 .si-u{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}.si-u li{display:flex;align-items:stretch;background:var(--g1);border-radius:13px;overflow:hidden;min-height:92px}

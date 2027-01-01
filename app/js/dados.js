@@ -69,6 +69,8 @@ const PR=REAL?TR.foto('produtos'):[
  {id:'pen',n:'Pente de madeira',preco:35,custo:11,est:3,min:4,cor:'#8a5a34',tp:'pente',txt:'Dentes largos, não quebra o fio'},
  {id:'kit',n:'Kit barba completa',preco:139,custo:62,est:5,min:3,cor:'#a8833d',tp:'kit',txt:'Óleo, balm e pente na caixa'},
  {id:'vale',n:'Vale-presente',preco:100,custo:0,est:99,min:0,cor:'#d6d6db',tp:'vale',txt:'Vale serviço ou produto. Sai com código'}].map(p=>({...p,on:true}));
+/* Bebida e lanche (`balcao`): só o dono e o barbeiro veem e lançam. O cliente nunca vê, nem para reservar */
+const prC=()=>PR.filter(p=>p.on&&!p.balcao),soCasa=p=>!!p?.balcao;
 const PL=REAL?TR.foto('planos'):[
  {id:'ritmo',n:'Plano Ritmo',preco:149,txt:'Até 3 cortes por mês',tem:['3 cortes por mês']},
  {id:'cont',n:'Plano Contínuo',preco:199,txt:'Cortes sem limite',tem:['Cortes sem limite','10% nos produtos']},
@@ -209,6 +211,9 @@ if(!REAL)(function(){
   if(d<=0&&!gui){const q=ent(0,2);for(let i=0;i<(NBARB<3?q&&d%3==0?1:0:q);i++){const p=um(PR);VENDAS.push({id:'v'+_id++,d,min:d==0?ent(550,AG-10):ent(560,1060),cli:null,itens:[[p.id,1,p.preco]],pag:um(['pix','credito','dinheiro']),bar:null})}}}};enche();
  CLI.filter(c=>c.plano).forEach(c=>{for(let d=-120+c.pdia;d<=0;d+=30)if(d>=c.desde)PLPG.push({id:'g'+_id++,d,cli:c.id,plano:c.plano,val:pl(c.plano).preco,st:d>-9&&rnd()<.28?'atrasado':'pago'})});
  const s0=_s;gui=1;_s=9907;enche();_s=s0;
+ /* Entram depois do sorteio dos exemplos, para não mudar o resto */
+ PR.push(...[['agua','Água',4,1.5,26,12,'#5aa9d6','agua'],['refri','Refrigerante lata',7,3.2,18,10,'#b3262b','latinha'],['energ','Energético',14,7.5,5,6,'#2f6b46','latinha']].map(([id,n,preco,custo,est,min,cor,tp])=>({id,n,preco,custo,est,min,cor,tp,txt:'',on:true,balcao:true})));
+ for(let d=-28;d<0;d++){const i=['agua','refri','energ','agua','refri'][-d%5];VENDAS.push({id:'v'+_id++,d,min:640+(-d*37)%360,cli:null,itens:[[i,d%3?1:2,pr(i).preco]],pag:d%2?'pix':'dinheiro',bar:null})}
 })();
 
 /* Contas da casa: repetem a cada 30 dias */
@@ -225,8 +230,9 @@ const memo=(f)=>{const m={};let v=0;return(...a)=>{if(v!=V){for(const k in m)del
 /* Uma linha por dinheiro que entrou. Vendas, financeiro, equipe e visão geral somam daqui. */
 /* A hora em que o dinheiro entrou: a da conclusão, que o servidor guarda. Sem ela, a do fim marcado, nunca uma hora que ainda não chegou */
 const horaF=a=>{const f=a.ini+a.dur;if(!REAL)return f;const c=a.desfaz?.ate&&TR.quandoM(a.desfaz.ate-6e5);return c?c.d==a.d?c.min:f:a.d==0?Math.min(a.fim_??f,AG):f};
+/* O cliente não recebe o cadastro das bebidas: na conta dele aparece como consumo */
 /* Atendimento já pago, no real: o que a pessoa levou, a gorjeta e quanto deu ao todo */
-const pagoL=(a,semD)=>{if(!REAL||a.st!='feito'||a.tipo||!(a.prods?.length||a.desc||a.gor))return'';const l=a.prods||[],t=a.valor-a.desc+soma(l,p=>p[1]*p[2]);return`<dl class="p-dl r-pg">${a.desc&&!semD?`<div><dt>Desconto</dt><dd>-${brl(a.desc)}</dd></div>`:''}${l.map(([p,q,v])=>`<div><dt>${q} ${esc(pr(p).n)}</dt><dd>${brl(q*v)}</dd></div>`).join('')}<div><dt>Total pago</dt><dd>${brl(t)}</dd></div>${a.gor?`<div><dt>Gorjeta, à parte</dt><dd>${brl(a.gor)}</dd></div>`:''}</dl>`};
+const pagoL=(a,semD)=>{if(!REAL||a.st!='feito'||a.tipo||!(a.prods?.length||a.desc||a.gor))return'';const l=a.prods||[],t=a.valor-a.desc+soma(l,p=>p[1]*p[2]);return`<dl class="p-dl r-pg">${a.desc&&!semD?`<div><dt>Desconto</dt><dd>-${brl(a.desc)}</dd></div>`:''}${l.map(([p,q,v])=>`<div><dt>${q} ${esc(PR.some(x=>x.id==p)?pr(p).n:'Consumo na barbearia')}</dt><dd>${brl(q*v)}</dd></div>`).join('')}<div><dt>Total pago</dt><dd>${brl(t)}</dd></div>${a.gor?`<div><dt>Gorjeta, à parte</dt><dd>${brl(a.gor)}</dd></div>`:''}</dl>`};
 const linhas=memo(()=>{const L=[];
  for(const a of AGS)if(a.st=='feito'&&!a.tipo){if(!a.plano||a.valor-a.desc>0)L.push({d:a.d,min:horaF(a),tp:'serv',t:nomes(a.svs),cli:a.cli,bar:a.bar,pag:a.pag,val:a.valor-a.desc,ag:a.id});a.prods.forEach(([p,q,v])=>L.push({d:a.d,min:horaF(a),tp:'prod',t:pr(p).n,pid:p,q,cli:a.cli,bar:a.bar,pag:a.pag,val:v*q}))}
  for(const x of VENDAS)x.itens.forEach(([p,q,v])=>L.push({d:x.d,min:x.min,tp:'prod',t:pr(p).n,pid:p,q,cli:x.cli,bar:x.bar,pag:x.pag,val:v*q}));
@@ -238,7 +244,8 @@ const atend=memo((d0,d1,b)=>AGS.filter(a=>!a.tipo&&a.d>=d0&&a.d<=d1&&(!b||a.bar=
 const feitos=(d0,d1,b)=>atend(d0,d1,b||'').filter(a=>a.st=='feito');
 /* Comissão, linha por linha. t é a porcentagem que valia quando foi feito: a guardada no item (tc) ou a atual do barbeiro.
    b.com vale para serviços e b.cp guarda a de cada produto; sem nada em b.cp, vale COMPROD. */
-const cpDe=(t,p)=>t.cp?.[p]??COMPROD;
+/* Bebida não paga comissão até o dono escrever uma */
+const cpDe=(t,p)=>t.cp?.[p]??(soCasa(pr(p))?0:COMPROD);
 const comL=memo((b,d0,d1)=>{const x=br(b),L=[],poe=(d,tp,n,pid,q,base,tx,x)=>L.push({d,tp,t:n,pid,q,base,tx,val:base*tx,...x}),prods=(d,l,t,x)=>l.forEach(([p,q,v])=>poe(d,'prod',pr(p).n,p,q,v*q,cpDe(t,p),x));
  for(const a of feitos(d0,d1,b)){const t=a.tc||x;poe(a.d,a.plano?'plano':'serv',nomes(a.svs),'',1,a.plano?REAL?tabela(a.svs):REFPLANO:a.valor-a.desc,t.com,{min:a.ini,cli:a.cli,pag:a.plano?'':a.pag,dur:a.dur});prods(a.d,a.prods,t,{min:a.ini+a.dur,cli:a.cli,pag:a.pag})}
  for(const v of VENDAS)if(v.bar==b&&v.d>=d0&&v.d<=d1)prods(v.d,v.itens,v.tc||x,{min:v.min,cli:v.cli,pag:v.pag});return L});

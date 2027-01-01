@@ -13,3 +13,5 @@ html[data-tema=claro] #painel [data-s=geral]{--ch:#8fb800}
 .vd-b{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:14px;padding:13px 16px 34px;margin-bottom:-28px;background:var(--g1);border-top:1px solid var(--ln)}.vd-b>div{flex:1;line-height:1.2}.vd-b b{display:block;font:500 25px/1.15 var(--fj)}.vd-b span{color:var(--sub);font-size:14px}.vd-b .bt{min-width:140px;min-height:52px;font-size:17px;background:var(--marca,var(--pt));color:var(--marca-t,#14100c)}
 #painel .k4 [data-a="p:receber"]>b{color:var(--fat)}html[data-tema=claro] #painel .k4 [data-a="p:receber"]>b{color:inherit}.h4-v p{white-space:nowrap;flex:none}
 .vd-0{padding:48px 18px;text-align:center}.vd-0 b{font:500 24px/1.2 var(--fj)}.vd-0 p{color:var(--sub);font-size:16px;line-height:1.45;margin:8px 0 20px}
+.vd-h{font:500 21px/1.2 var(--fj);padding:18px 18px 10px}.sub+.vd-h{padding-top:4px}
+#folha .chk:has(#pr-bal){margin:14px 0 16px}.si-a+.dica{margin:12px 4px}
