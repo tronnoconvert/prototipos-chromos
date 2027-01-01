@@ -23,19 +23,19 @@ test('dono cadastra bebida: entra em Vender e o cliente não vê; virar produto 
   await expect(page.locator('#tela')).toContainText('O cliente não vê');await page.evaluate(()=>X.siEd('b'));
   await page.locator('#folha #si-n').fill('Água com gás');await page.locator('#folha #si-p').fill('5');await page.locator('#folha .pri').click();
   expect(await page.evaluate(()=>{const p=PR.find(p=>p.n==='Água com gás');return[p.balcao,p.tp,prC().includes(p),cpDe(BR[0],p.id)]})).toEqual([true,'agua',false,0]);
-  await page.evaluate(()=>X.siEd('b',PR.find(p=>p.n==='Água com gás').id));await page.locator('#folha #pr-bal').uncheck();await page.locator('#folha form').evaluate(f=>f.requestSubmit());
+  await page.evaluate(()=>X.siEd('b',PR.find(p=>p.n==='Água com gás').id));await page.locator('#folha #pr-cat').selectOption('p');await page.locator('#folha form').evaluate(f=>f.requestSubmit());
   expect(await page.evaluate(()=>prC().some(p=>p.n==='Água com gás'))).toBe(true);
 });
 test('produto reservado por cliente não vira bebida antes de resolver a reserva',async({page})=>{
   await abre(page,'dono');await page.evaluate(()=>{S.reservas.push({id:'rx',cli:0,pid:'pom',ag:null,st:'separado'});X.siEd('p','pom')});
-  await page.locator('#folha #pr-bal').check();await page.locator('#folha .pri').click();await expect(page.locator('#si-er')).toContainText('reservou');
+  await page.locator('#folha #pr-cat').selectOption('b');await page.locator('#folha .pri').click();await expect(page.locator('#si-er')).toContainText('reservou');
   expect(await page.evaluate(()=>!!pr('pom').balcao)).toBe(false);
 });
 test('cadastro rápido e o do painel também marcam bebida',async({page},info)=>{
-  await abre(page,'dono');await page.evaluate(()=>X.cProd());await page.locator('#np-n').fill('Monster');await page.locator('#np-p').fill('15');await page.locator('#np-c').fill('8');await page.locator('#folha #pr-bal').check();await page.locator('#folha [data-a=prOk]').click();
+  await abre(page,'dono');await page.evaluate(()=>X.cProd());await page.locator('#np-n').fill('Monster');await page.locator('#np-p').fill('15');await page.locator('#np-c').fill('8');await page.locator('#folha #pr-cat').selectOption('b');await page.locator('#folha [data-a=prOk]').click();
   expect(await page.evaluate(()=>{const p=PR.find(p=>p.n==='Monster');return[p.balcao,p.tp,prC().includes(p)]})).toEqual([true,'latinha',false]);
   if(info.project.name!=='1440')return;
-  await page.evaluate(()=>{X.modo('painel');X.p('prods');X.pProd()});await page.locator('#pp-n').fill('Suco');await page.locator('#pp-p').fill('8');await page.locator('#pp-c').fill('3');await page.locator('#p-mod #pr-bal').check();await page.locator('#p-mod [data-a^=ppOk]').click();
+  await page.evaluate(()=>{X.modo('painel');X.p('prods');X.pProd()});await page.locator('#pp-n').fill('Suco');await page.locator('#pp-p').fill('8');await page.locator('#pp-c').fill('3');await page.locator('#p-mod #pr-cat').selectOption('b');await page.locator('#p-mod [data-a^=ppOk]').click();
   expect(await page.evaluate(()=>{const p=PR.find(p=>p.n==='Suco');return[p.balcao,prC().includes(p)]})).toEqual([true,false]);
 });
 /* Pedido de 01/01/2027: "adicionar novos produtos também, inclusive com fotos, caso eles queiram" */

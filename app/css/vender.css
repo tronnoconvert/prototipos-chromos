@@ -14,4 +14,4 @@ html[data-tema=claro] #painel [data-s=geral]{--ch:#8fb800}
 #painel .k4 [data-a="p:receber"]>b{color:var(--fat)}html[data-tema=claro] #painel .k4 [data-a="p:receber"]>b{color:inherit}.h4-v p{white-space:nowrap;flex:none}
 .vd-0{padding:48px 18px;text-align:center}.vd-0 b{font:500 24px/1.2 var(--fj)}.vd-0 p{color:var(--sub);font-size:16px;line-height:1.45;margin:8px 0 20px}
 .vd-h{font:500 21px/1.2 var(--fj);padding:18px 18px 10px}.sub+.vd-h{padding-top:4px}
-#folha .chk:has(#pr-bal){margin:14px 0 16px}.si-a+.dica{margin:12px 4px}
+.si-a+.dica{margin:12px 4px}

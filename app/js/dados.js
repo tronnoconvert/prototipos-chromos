@@ -71,6 +71,10 @@ const PR=REAL?TR.foto('produtos'):[
  {id:'vale',n:'Vale-presente',preco:100,custo:0,est:99,min:0,cor:'#d6d6db',tp:'vale',txt:'Vale serviço ou produto. Sai com código'}].map(p=>({...p,on:true}));
 /* Bebida e lanche (`balcao`): só o dono e o barbeiro veem e lançam. O cliente nunca vê, nem para reservar */
 const prC=()=>PR.filter(p=>p.on&&!p.balcao),soCasa=p=>!!p?.balcao;
+/* Categorias que o dono cria: {id, n, vis}. Só a equipe vê quando `vis` é falso, e aí o produto leva `balcao` também.
+   `secP` divide uma lista nos títulos de Vender, das porcentagens e dos produtos do cliente */
+const CATP=[],catP=i=>CATP.find(c=>c.id==i),
+ secP=l=>[['Bebidas e petiscos',p=>soCasa(p)&&!catP(p.cat)],...CATP.map(c=>[c.n,p=>p.cat==c.id]),['Produtos',p=>!soCasa(p)&&!catP(p.cat)]].map(([t,f])=>[t,l.filter(f)]).filter(([,g])=>g.length);
 const PL=REAL?TR.foto('planos'):[
  {id:'ritmo',n:'Plano Ritmo',preco:149,txt:'Até 3 cortes por mês',tem:['3 cortes por mês']},
  {id:'cont',n:'Plano Contínuo',preco:199,txt:'Cortes sem limite',tem:['Cortes sem limite','10% nos produtos']},

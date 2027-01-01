@@ -35,6 +35,7 @@ X.avTira=i=>{const a=avA(i);if(!a)return;if(a.o){const de=a.o;delete a.o;return 
  pgAbre(()=>`<h2>Esconder o recado?</h2><p class="su">Só o texto some. A nota continua contando na média. Recado que só reclama deve ficar: responda.</p>${sel('av-o','Motivo',AVO.map(x=>`<option>${x}</option>`).join(''))}${bt('avTok:'+a.id,'Esconder recado','pri')}`)};
 X.avTok=i=>{const a=avA(i);if(!a||!$('#av-o'))return;a.o=val('av-o');pgFecha();fez(`Escondeu o recado de ${avNome(a)}. Motivo: ${a.o}`,()=>delete a.o)};
 /* Painel do dono */
-OURO.star='<path class="f" d="M16 5l3.300 7 7.700 1-5.600 5.300 1.400 7.600L16 22.200l-6.800 3.700 1.400-7.600L5 13l7.700-1z"/><path d="M16 5l3.300 7 7.700 1-5.600 5.300 1.400 7.600L16 22.200l-6.800 3.700 1.400-7.600L5 13l7.700-1z"/>';
+/* O menu procura pelo nome da tela; o aviso, pelo do ícone */
+OURO.avals=OURO.star='<path class="f" d="M16 5l3.300 7 7.700 1-5.600 5.300 1.400 7.600L16 22.200l-6.800 3.700 1.400-7.600L5 13l7.700-1z"/><path d="M16 5l3.300 7 7.700 1-5.600 5.300 1.400 7.600L16 22.200l-6.800 3.700 1.400-7.600L5 13l7.700-1z"/>';
 MENU[1][1][0].todos.push(['avals','star','Avaliações']);MSEM.avals='avaliacoes';montaMenu();
 Q.avals=()=>{const l=avL().filter(a=>!A.avF||a.n==A.avF),s=S.av.filter(a=>!a.r&&a.n<4).length;return`<section class="aes pn">${S.av.length?avTopo():'<div class="ae-v"><p>As avaliações dos clientes aparecem aqui.</p></div>'}${s?`<p class="su">${conte(s,'avaliação baixa','avaliações baixas')} sem resposta.</p>`:''}${A.avF?`<button class="ae-x" data-a="avFil:0">Só ${conte(A.avF,'estrela','estrelas')}. Ver todas${I('x')}</button>`:''}<ul class="ae-u">${l.map(avLin).join('')}</ul></section>`};
