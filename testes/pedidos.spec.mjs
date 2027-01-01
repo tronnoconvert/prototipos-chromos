@@ -6,13 +6,14 @@ const MOT='Consulta <img src=x onerror="window.furou=1"> & exame\nvolto às 15h'
 const abre=async(page,modo)=>{await page.goto(paginas()[0]);await expect(page.locator('#tela .scr')).toBeVisible();await page.evaluate(m=>{X.modo('dono');for(let k=0;k<6;k++){CZ.p=k;X.czEx()}CZ.ok=1;X.modo(m)},modo)};
 /* Um dia com o começo da manhã livre para o barbeiro */
 const livre=page=>page.evaluate(()=>{let d=1;while(!jornada(EUB,d)||!vagos(EUB,d).some(v=>v[1]-v[0]>=60))d++;X.bdia(d);A.dd=d;return[d,...vagos(EUB,d).find(v=>v[1]-v[0]>=60)]});
-const cabe=async(page,s)=>{const r=await page.locator(s).evaluateAll(l=>l.filter(e=>e.offsetWidth).map(e=>{const b=e.getBoundingClientRect(),p=e.closest('#fone,#painel').getBoundingClientRect();return[b.left>=p.left-1&&b.right<=p.right+1&&e.scrollWidth<=e.clientWidth+1,b.height]}));expect(r.length).toBeGreaterThan(0);for(const[ok,h]of r){expect(ok,s+' cortado').toBe(true);expect(h).toBeGreaterThanOrEqual(44)}};
+/* Mede com o botão parado: a borda do pulso cresce por fora dele e não é texto cortado */
+const cabe=async(page,s)=>{await page.emulateMedia({reducedMotion:'reduce'});const r=await page.locator(s).evaluateAll(l=>l.filter(e=>e.offsetWidth).map(e=>{const b=e.getBoundingClientRect(),p=e.closest('#fone,#painel').getBoundingClientRect();return[b.left>=p.left-1&&b.right<=p.right+1&&e.scrollWidth<=e.clientWidth+1,b.height]}));await page.emulateMedia({reducedMotion:null});expect(r.length).toBeGreaterThan(0);for(const[ok,h]of r){expect(ok,s+' cortado').toBe(true);expect(h).toBeGreaterThanOrEqual(44)}};
 
 test('barbeiro vende produto pela agenda: baixa o estoque, no nome dele, e volta para a agenda',async({page},info)=>{
   test.skip(!cel(info));await abre(page,'barbeiro');const b=page.locator('#tela [data-a=venda]:visible');
   for(const j of['cartoes','lista','linha','blocos','semana','cores','trilha']){await page.evaluate(j=>X.agPoe(j),j);await expect(b,j).toHaveCount(1);await cabe(page,'#tela [data-a=venda]')}
   await page.evaluate(()=>{X.agPoe('cartoes');X.bdia(1)});await expect(b,'outro dia não vende').toHaveCount(0);await page.evaluate(()=>X.bdia(0));
-  expect(await page.locator('#barra [data-a^="aba:"]').count()).toBe(3);
+  expect(await page.locator('#barra [data-a^="aba:"]').evaluateAll(l=>l.map(e=>e.dataset.a))).toEqual(['aba:bagenda','aba:comu','aba:academy','aba:bcom']);
   if(!await page.evaluate(()=>PR.some(p=>p.on&&p.est>0))){await b.click();await expect(page.locator('#tela')).toContainText('Peça ao dono para cadastrar os produtos.');return}
   const p=await page.evaluate(()=>{const p=PR.find(p=>p.on&&p.est>1);return{id:p.id,est:p.est,n:VENDAS.length}});await b.click();await page.locator(`#tela .vd-f[data-a="vdMais:${p.id}"]`).click();await page.locator('#tela [data-a=vdRecebe]').click();await page.locator('#folha [data-a="vdPaga:pix"]').click();
   await expect(b).toBeVisible();expect(await page.evaluate(i=>[pr(i).est,VENDAS.length,VENDAS.at(-1).bar===EUB,VENDAS.at(-1).itens[0][2]===pr(i).preco,S.hist[0].t.startsWith('Vendeu 1')],p.id)).toEqual([p.est-1,p.n+1,true,true,true]);

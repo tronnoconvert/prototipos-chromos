@@ -4,13 +4,13 @@
 /* REAL: aplicativo de verdade, ligado ao servidor (js/real/abre.js). Sem ele, tudo aqui é o protótipo de exemplo */
 const REAL=window.REAL||null;
 const fichaDe=(f,previa)=>{
- const base={slug:'modelo',nome:'Sua Barbearia',completo:'',da:'',dono:'dono',art:'o',cor:'#c4f02e',tema:'escuro',logo:'',marca:'',fotoDono:'',logoFundo:'',funcoes:{},servicos:{},equipe:{},barbeiros:5,donoAtende:false,presenteIA:false,mensalidade:null};
+ const base={slug:'modelo',nome:'Sua Barbearia',completo:'',da:'',dono:'dono',art:'o',cor:'#c4f02e',tema:'escuro',logo:'',marca:'',fotoDono:'',instagram:'',logoFundo:'',funcoes:{},servicos:{},equipe:{},barbeiros:5,donoAtende:false,presenteIA:false,mensalidade:null};
  const r={...base,...f},t=(v,m)=>String(v??'').replace(/[<>&"`]/g,'').trim().slice(0,m);
  /* Texto vindo de fora nunca vira código na tela */
  r.nome=t(r.nome,28)||base.nome;r.slug=t(r.slug,40).toLowerCase().replace(/[^a-z0-9-]/g,'')||'modelo';r.dono=t(r.dono,28)||'dono';r.art=r.art=='a'?'a':'o';
  r.completo=t(r.completo,40)||(/barbearia|barber|sal[aã]o|est[uú]dio/i.test(r.nome)?r.nome:'Barbearia '+r.nome);
  r.da=t(r.da,44)||(/^(sal|est)/i.test(r.completo)?'do ':'da ')+r.completo;
- if(!/^#[0-9a-f]{6}$/i.test(r.cor))r.cor=base.cor;if(r.tema!='claro')r.tema='escuro';
+ if(!/^#[0-9a-f]{6}$/i.test(r.cor))r.cor=base.cor;if(r.tema!='claro')r.tema='escuro';if(!/^[A-Za-z0-9._]{1,30}$/.test(r.instagram))r.instagram='';
  for(const k of['logo','marca','fotoDono'])if(previa?!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(r[k]):/[<>"`]/.test(r[k]))r[k]='';
  if(REAL)r.donoAtende=false;
  r.barbeiros=Math.min(5,Math.max(1,Math.round(+r.barbeiros)||5));if(previa){r.servicos={};r.equipe={}}r.presenteIA=r.presenteIA===true;

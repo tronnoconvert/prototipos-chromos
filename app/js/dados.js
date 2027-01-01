@@ -263,7 +263,7 @@ const sumidos=memo(()=>{const u={},f={};for(const a of AGS)if(!a.tipo){if(a.st==
 const retorno=memo(()=>{let b=0,v=0,iv=0,n=0;const m={};for(const a of AGS)if(a.st=='feito'&&!a.tipo)(m[a.cli]=m[a.cli]||[]).push(a.d);for(const k in m){const s=m[k].sort((x,y)=>x-y);s.forEach((d,i)=>{if(d>=-60&&d<=-31){b++;if(s[i+1]!=null&&s[i+1]-d<=30)v++}if(i&&d>-60){iv+=d-s[i-1];n++}})}return REAL?{taxa:b?v/b:0,int:n?iv/n:0}:{taxa:v/b,int:iv/n}});
 const vendProd=(p,d0,d1)=>soma(lin(d0,d1).filter(l=>l.pid==p),l=>l.q);
 
-/* ---------- Comunidade ---------- */
+/* ---------- Feed (o que o cliente vê). A Comunidade Barbers fica em barbers.js ---------- */
 const POSTS=REAL?[]:[
  ['b:davi','p2','Degradê alto com navalhado na lateral. Quarenta minutos de cadeira.','corte',1,48],['b:rafa','p10','Barba cheia pede paciência: toalha quente, óleo e só depois a navalha.','barba',2,63],
  ['c:7','p9',FICHA.donoAtende===true?'Corte e barba de hoje.':'Primeira vez com o Rafa. Nunca acertaram a barba assim.','combo',3,37],['casa','p13','Chegou reposição da pomada matte. Dá pra reservar e pegar no seu horário.',null,5,29],
@@ -285,13 +285,13 @@ const STO=REAL?[]:[
 if(!REAL)STO.splice(0,STO.length,...STO.filter(s=>s.q[0]!='b'||BR.some(b=>'b:'+b.id==s.q)));
 
 /* ---------- Estado ---------- */
-const S=REAL?{eu:null,fila:[],espera:[],reservas:[],notif:[],mod:[],hist:[],avisos:[],textos:{ola:'Seu horário, no ponto.',conv:'Tem cadeira livre',com:'Comunidade',end:'',conf:'Fechado. Te esperamos.'},prazo:2,aprovar:true,metaCasa:0,indic:0,deps:[],dados:{}}:{eu:null,fila:[],espera:[{cli:9,d:3,bar:'rafa'},{cli:14,d:3,bar:UM}].map(e=>({...e})),reservas:[{id:'r1',cli:12,pid:'ole',ag:null,st:'separado'}],
+const S=REAL?{eu:null,fila:[],espera:[],reservas:[],notif:[],mod:[],hist:[],avisos:[],textos:{ola:'Seu horário, no ponto.',conv:'Tem cadeira livre',com:'Feed',end:'',conf:'Fechado. Te esperamos.'},prazo:2,aprovar:true,metaCasa:0,indic:0,deps:[],dados:{}}:{eu:null,fila:[],espera:[{cli:9,d:3,bar:'rafa'},{cli:14,d:3,bar:UM}].map(e=>({...e})),reservas:[{id:'r1',cli:12,pid:'ole',ag:null,st:'separado'}],
  notif:[{id:1,g:'Novas',f:['c4','c9'],ic:'joia',t:'<b>Vitor e mais 8</b> curtiram seu comentário',h:'20 min',nova:1},{id:2,g:'Novas',f:['a'+BR[0].f],ic:'cal',t:`<b>Seu horário é hoje às ${hh(H0)}</b> com o ${BR[0].c}`,h:'2 h',nova:1,ac:'conf'},
   {id:3,g:'Ontem',f:['a2'],ic:'camera',t:'<b>Davi</b> publicou um degradê novo',h:'1 d',th:'p2',ac:'com'},{id:4,g:'Ontem',casa:1,ic:'tag',t:'<b>'+NOME+'</b> abriu a promoção Tarde com desconto',h:'1 d',ac:'promo'},
   {id:5,g:'Esta semana',f:['c7','c12','c2'],ic:'msg',t:`<b>Thiago, Igor e mais 3</b> comentaram no corte do ${BR[0].c}`,h:'3 d',th:'p9',ac:'com'},{id:6,g:'Esta semana',casa:1,ic:'star',t:'Você ganhou <b>1 marca</b> no cartão fidelidade',h:'4 d',ac:'fid'}],
  mod:[{id:'m1',tp:'post',q:'c:5',f:'p12',t:'Corte de hoje, valeu Caio',bar:'caio',s:'corte'},{id:'m2',tp:'denuncia',q:'c:10',post:'p14',t:'Foto mostra outra pessoa sem autorização',de:16}],
  hist:[{q:DONO,t:'Criou a promoção Tarde com desconto',h:'Ontem, 18:12'},{q:DONO,t:'Mudou o preço de Barba de R$ 42 para R$ 45',h:'Ontem, 18:05'},{q:BR[0].n,t:'Fechou a tarde de quinta',h:'Seg, 09:20'}],
  avisos:[{t:'Café novo na recepção',txt:'Chegue dez minutos antes e aproveite.',h:'há 12 dias',n:702}],
- textos:{ola:'Seu horário, no ponto.',conv:'Tem cadeira livre hoje',com:'Comunidade',end:'Endereço de exemplo, 100, Centro',conf:'Fechado. Te esperamos.'},
+ textos:{ola:'Seu horário, no ponto.',conv:'Tem cadeira livre hoje',com:'Feed',end:'Endereço de exemplo, 100, Centro',conf:'Fechado. Te esperamos.'},
  prazo:2,aprovar:true,metaCasa:NBARB<5?soma(BR,b=>b.meta):50000,indic:2,deps:[],dados:{}};
 const OCULTOS=new Set(),BLOQ=new Set();

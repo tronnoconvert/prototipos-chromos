@@ -46,8 +46,8 @@ const preparaConfere=page=>page.addInitScript(largura=>{
 
 const TELAS_DE={
   cliente:['inicio','barb','horarios','agendar','ok','comu','post','notif','prod','perfil','hist','fid','plano','indica','salvos','priv','ia'],
-  barbeiro:['bagenda','bcom','comu','jornada','vender'],
-  dono:['dhoje','dagenda','dfin','dmod','dserv','dcom','dcomb','dtaxa','comu','jornada','vender']
+  barbeiro:['bagenda','bcom','comu','feed','rbarb','academy','mat','jornada','vender'],
+  dono:['dhoje','dagenda','dfin','dmod','dserv','dcom','dcomb','dtaxa','comu','feed','jornada','vender']
 };
 
 async function marca(page){
@@ -81,7 +81,7 @@ for(const pagina of paginas())test.describe(pagina,()=>{
     /* Tela nova precisa entrar na lista de cima */
     expect((await page.evaluate(()=>Object.keys(T))).filter(t=>!Object.values(TELAS_DE).flat().includes(t))).toEqual([]);
     const ruins=await page.evaluate(telas=>{
-      const r=[],p={barb:BR[0].id,dcomb:BR[0].id,dtaxa:BR[0].id,post:POSTS[0].id};
+      const r=[],p={barb:BR[0].id,dcomb:BR[0].id,dtaxa:BR[0].id,post:POSTS[0].id,rbarb:'r:v1',mat:MATS[0].id};
       for(const modo in telas){X.modo(modo);for(const t of telas[modo]){
         try{A.pilha=t===raiz()?[{t}]:[{t:raiz()},{t,p:p[t]}];desenha();
           if(document.querySelector('#tela .scr').dataset.t!==t)r.push(`${modo}/${t}: abriu outra tela`);
