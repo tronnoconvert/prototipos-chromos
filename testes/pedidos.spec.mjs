@@ -132,7 +132,10 @@ test('A pagar: três jeitos de ver, o aparelho lembra o último, e deslizar até
 test('gastos do barbeiro: só dele, fora das contas da barbearia e do histórico do dono',async({page},info)=>{
   test.skip(!cel(info),'tela do celular');const erros=[];page.on('pageerror',e=>erros.push(e.message));
   await abre(page,'barbeiro');const casa=()=>page.evaluate(()=>JSON.stringify([CT,S.hist,CP])),antes=await casa();
-  await page.evaluate(()=>go('bcom'));const n0=await page.locator('.gb-l').count();await expect(page.locator('.gb')).toContainText('Só você vê');
+  await page.evaluate(()=>go('bcom'));
+  /* Onde o dono é o próprio barbeiro, a parte não aparece: ele lança no Financeiro */
+  if(await page.evaluate(()=>FICHA.donoAtende===true&&EUB===BR[0].id)){await expect(page.locator('#tela .scr')).toBeVisible();await expect(page.locator('.gb')).toHaveCount(0);return}
+  const n0=await page.locator('.gb-l').count();await expect(page.locator('.gb')).toContainText('Só você vê');
   await page.locator('[data-a=gbNovo]').click();await page.locator('#gb-n').fill('Pomada <b>');await page.locator('#gb-v').fill('0');await page.waitForTimeout(450);await page.locator('#folha [data-a=gbOk]').click();await expect(page.locator('#aviso')).toContainText('Confira o valor');
   await page.locator('#gb-v').fill('1.050,50');await page.waitForTimeout(450);await page.locator('#folha [data-a=gbOk]').click();await expect(page.locator('#aviso')).toContainText('Lançou Pomada <b>');
   await expect(page.locator('.gb-l').first()).toContainText('Pomada <b>');await expect(page.locator('.gb-l')).toHaveCount(n0+1);
