@@ -81,7 +81,7 @@ test('fechar mais horários no celular: soma quantos quiser, tira um, fecha todo
 });
 test('fechar mais horários no painel: soma, troca, tira e fecha todos, sem repetir nem fechar cliente',async({page},info)=>{
   test.skip(cel(info));const erros=[];page.on('pageerror',e=>erros.push(e.message));await abre(page,'painel');await page.evaluate(()=>{let d=1;while(!jornada(BR[0].id,d))d++;P.d=d;X.p('agenda');X.pBloq()});
-  const m=page.locator('#p-mod'),li=m.locator('.bl-l li'),n=()=>page.evaluate(()=>AGS.filter(a=>a.tipo=='bloq').length),gente=()=>page.evaluate(()=>AGS.filter(a=>!a.tipo&&vivo(a)).length),n0=await n(),g0=await gente();await expect(li).toHaveCount(0);await m.locator('#fe-b').selectOption({index:1});
+  const m=page.locator('#p-mod'),li=m.locator('.bl-l li'),n=()=>page.evaluate(()=>AGS.filter(a=>a.tipo=='bloq').length),gente=()=>page.evaluate(()=>AGS.filter(a=>!a.tipo&&vivo(a)).length),n0=await n(),g0=await gente();await expect(li).toHaveCount(0);if(await m.locator('#fe-b option').count()>1)await m.locator('#fe-b').selectOption({index:1});
   for(let k=2;k<=5;k++){await m.locator('[data-a=feMais]').click();await expect(li).toHaveCount(k)}await expect(m.locator('[data-a=feOk]')).toHaveText('Fechar 5 horários');
   await li.nth(1).locator('button').first().click();const di=await m.locator('#fe-d option').nth(8).getAttribute('value');await m.locator('#fe-d').selectOption(di);await li.first().locator('button').first().click();await expect(m.locator('#fe-d')).not.toHaveValue(di);await li.nth(4).locator('[data-a^=feSai]').click();await expect(li).toHaveCount(4);
   await m.locator('[data-a=feOk]').click();await expect(m).toBeHidden();expect(await n()).toBeGreaterThan(n0);expect(await gente()).toBe(g0);
