@@ -87,3 +87,21 @@ test('fechar mais horários no painel: soma, troca, tira e fecha todos, sem repe
   await m.locator('[data-a=feOk]').click();await expect(m).toBeHidden();expect(await n()).toBeGreaterThan(n0);expect(await gente()).toBe(g0);
   expect(await page.evaluate(()=>{const l=AGS.filter(a=>a.tipo=='bloq'&&a.d>0);return l.every((a,i)=>l.every((b,j)=>i==j||a.bar!=b.bar||a.d!=b.d||a.ini+a.dur<=b.ini||b.ini+b.dur<=a.ini))})).toBe(true);expect(erros).toEqual([]);
 });
+test('gasto que se repete: cria as próximas vezes, mostra só a próxima, paga, para e desfaz',async({page},info)=>{
+  const erros=[];page.on('pageerror',e=>erros.push(e.message));const c=cel(info),p=c?'gs':'ct',cx=page.locator(c?'#folha':'#p-mod'),serie=()=>page.evaluate(()=>CT.filter(x=>x.n=='Café').sort((a,b)=>a.vz-b.vz).map(x=>[x.d,x.pago]));
+  const abre_=()=>page.evaluate(c=>{fechaFolha();pmF();c?X.gasto():X.pConta()},c);
+  await abre(page,c?'dono':'painel');await page.evaluate(c=>{c?go('dfin'):X.p('fin')},c);
+  const n0=await page.evaluate(()=>CT.length);await abre_();await expect(cx.locator(`#${p}-rx`)).toBeHidden();await expect(cx.locator(`#${p}-fx`)).toBeHidden();
+  await cx.locator(`#${p}-n`).fill('Café');await cx.locator(`#${p}-v`).fill('50');await cx.locator(`#${p}-d`).selectOption('3');await cx.locator(`#${p}-r`).selectOption('s');await expect(cx.locator(`#${p}-rt`)).toHaveText(/^Tod[ao] .*, a partir de .*\.$/);
+  await cx.locator(`#${p}-k`).selectOption('4');await expect(cx.locator(`#${p}-rt`)).toContainText('200');await cx.locator(`#${p}-f`).check();await cx.locator(`#${p}-fi`).fill('João <b>');
+  await cx.locator(c?'[data-a=gastoOk]':'[data-a=ctOk]').click();expect(await serie()).toEqual([[3,false],[10,false],[17,false],[24,false]]);
+  const li=page.locator(c?'#tela .la':'#painel .es').filter({hasText:'Café'});await expect(li).toHaveCount(1);await expect(li).toContainText('1 de 4');await expect(li).toContainText('fiado com João <b>');
+  await li.locator('[data-a^="pagar:"]').click();await expect(li).toContainText('2 de 4');expect((await serie())[0][1]).toBe(true);
+  await li.locator('.ct-a').click();await expect(cx.locator('[data-a^=repPara]')).toBeVisible();await page.evaluate(()=>{const f=fez;fez=(t,u,...r)=>{window.un=u;f(t,u,...r)};X.repPara(CT.find(x=>x.n=='Café'&&!x.pago).id)});expect(await serie()).toEqual([[3,true],[10,false]]);await page.evaluate(()=>un());expect((await serie()).length).toBe(4);
+  await page.evaluate(()=>{while(CT.some(x=>x.n=='Café'))CT.splice(CT.findIndex(x=>x.n=='Café'),1)});expect(await page.evaluate(()=>CT.length)).toBe(n0);
+  /* Todo mês, sem fim: paga a última aberta e nasce a seguinte */
+  expect(await page.evaluate(()=>{const c={id:'zz',n:'Café',v:9,d:5,cat:'Outros',pago:false,dp:null};ctNova(c,{rp:'a',vt:0,fi:''});const a=CT.filter(x=>x.sr=='zz').length;X.pagar('zz');return[a,CT.filter(x=>x.sr=='zz'&&!x.pago).length]})).toEqual([1,1]);
+  /* Dia 31 cai no último dia do mês curto e volta para 31 */
+  expect(await page.evaluate(()=>{let d=0;while(dt(d).getDate()!=31||dt(d).getMonth()!=0)d++;return[1,2,3].map(k=>{const x=dt(repDia(d,'m',k));return[x.getMonth(),x.getDate()>=28]}).concat([[dt(repDia(d,'m',2)).getDate()]])})).toEqual([[1,true],[2,true],[3,true],[31]]);
+  expect(erros).toEqual([]);
+});
