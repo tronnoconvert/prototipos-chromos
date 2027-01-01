@@ -1,5 +1,5 @@
 'use strict';
-/* Monitor do salão: tela para tablet, só do dono. Mostra quem confirmou, quem não respondeu e quem está na cadeira. */
+/* Monitor da barbearia: tela para tablet, só do dono. Mostra quem confirmou, quem não respondeu e quem está na cadeira. */
 const MN={d:0,aberto:false,pin:'',err:0,ate:0,som:true,so:false,n:0};
 const nomeC=n=>{const p=n.split(' ');return p[0]+(p.length>1?' '+p[p.length-1][0]+'.':'')}; /* a tela fica à vista: só primeiro nome e inicial */
 const PIN='1234';
@@ -30,7 +30,7 @@ function mnDes(ent){const h=mnHost();if(!h||$('#monitor').hidden)return;if(MN.dt
  <div class="mn-r"><div class="s"><b>${sim.length}</b><span>${sim.length==1?'confirmado':'confirmados'}</span></div><div class="n"><b>${nao.length}</b><span>ainda sem confirmar</span></div><i class="mn-br" aria-hidden="true"><em style="flex:${sim.length}"></em><em style="flex:${nao.length}"></em></i></div>
  <div class="mn-g"><section><h2>${I('check')}Confirmaram</h2><ul class="mn-li">${sim.map(li).join('')||`<li class="vz">${tot?'Ninguém confirmou ainda.':'Nada marcado neste dia.'}</li>`}</ul></section>
  <section><h2>${I('clock')}Ainda não confirmaram${nao.length&&!REAL?`<button class="mn-b" data-a="mnPerg">Perguntar de novo</button>`:''}</h2><ul class="mn-li">${nao.map(li).join('')||'<li class="vz">Todo mundo respondeu.</li>'}</ul></section>
- <section class="mn-c"><h2>${I('scissors')}Cadeiras agora</h2><ul>${cad}</ul>${fech.length?`<h2>${I('lock')}Horários fechados</h2><ul class="mn-fe">${fech.map(f=>`<li data-k="${f.id}"><span><b>${hh(f.ini)} às ${hh(f.ini+f.dur)}</b><small>${esc(br(f.bar).c)}, ${esc(f.txt)}</small></span><button class="mn-b" data-a="libera:${f.id}">Liberar</button></li>`).join('')}</ul>`:''}<h2>${I('msg')}Agora há pouco</h2><ul class="mn-mv">${mov.map(([h_,t,i])=>`<li>${I(i)}<span>${esc(t)}</span><time>${h_}</time></li>`).join('')}</ul></section></div></div><div id="mn-av" class="${av?'ja':''}" role="status" aria-live="polite">${av}</div><div id="mn-j" hidden></div>`;
+ <section class="mn-c"><h2>${I('scissors')}Cadeiras agora</h2><ul>${cad}</ul>${fech.length?`<h2>${I('lock')}Horários fechados</h2><ul class="mn-fe">${fech.map(f=>`<li data-k="${f.id}"><span><b>${hh(f.ini)} às ${hh(f.ini+f.dur)}</b><small>${esc(br(f.bar).c)}</small></span><button class="mn-b" data-a="libera:${f.id}">Liberar</button></li>`).join('')}</ul>`:''}<h2>${I('msg')}Agora há pouco</h2><ul class="mn-mv">${mov.map(([h_,t,i])=>`<li>${I(i)}<span>${esc(t)}</span><time>${h_}</time></li>`).join('')}</ul></section></div></div><div id="mn-av" class="${av?'ja':''}" role="status" aria-live="polite">${av}</div><div id="mn-j" hidden></div>`;
  $$('.mn-li',h).forEach((e,i)=>e.scrollTop=rol[i]||0);
  if(!ent)desliza(h,antes)}
 /* Aviso grande quando chega algo: dá para ver de longe */
@@ -70,17 +70,17 @@ let _at=0;X.mnAtr=()=>{if(!MN.aberto)return avisaMn('Digite o código 1234 prime
 const avisaMn=t=>{const e=$('.mn-demo span');e.textContent=t;clearTimeout(MN.td);MN.td=setTimeout(()=>e.textContent='Demonstração',3500)};
 
 /* ---------- Fechar e liberar horário: a assistente enxerga na hora ---------- */
-const formFecha=(d,p='fe')=>`<p class="su">A assistente e o app param de oferecer esse horário na hora. Quando você liberar, voltam a oferecer.</p>${selB(p+'-b','Quem não atende','','<option value="todos">Todos os barbeiros</option>')}<div class="dois">${sel(p+'-d','Dia',opDs(d))}${inp(p+'-m','Motivo','value="Não vou atender" maxlength="40"')}</div><div class="dois">${sel(p+'-t','Começa',opHs(d==0?Math.ceil(AG/30)*30:horas0()))}${sel(p+'-u','Termina',opHs(d==0?Math.ceil(AG/30)*30+60:horas0()+60).replace(/^<option[^>]*>[^<]*<\/option>/,'')+`<option value="${horas1()}">${hh(horas1())}</option>`)}</div><p class="erro" id="${p}-e" role="alert"></p>`;
+const formFecha=(d,p='fe')=>`<p class="su">A assistente e o app param de oferecer esse horário na hora. Quando você liberar, voltam a oferecer.</p>${selB(p+'-b','Quem não atende','','<option value="todos">Todos os barbeiros</option>')}<div class="dois">${sel(p+'-d','Dia',opDs(d))}${sel(p+'-m','Motivo',['Não vou atender',...MOTS].map(m=>`<option>${m}</option>`).join(''))}</div><div class="dois">${sel(p+'-t','Começa',opHs(d==0?Math.ceil(AG/30)*30:horas0()))}${sel(p+'-u','Termina',opHs(d==0?Math.ceil(AG/30)*30+60:horas0()+60).replace(/^<option[^>]*>[^<]*<\/option>/,'')+`<option value="${horas1()}">${hh(horas1())}</option>`)}</div>${motC(p+'-x','',BR.length<2?'O cliente nunca vê.':'Só o dono e o barbeiro dessa agenda veem. O cliente nunca vê.')}<p class="erro" id="${p}-e" role="alert"></p>`;
 X.mnFecha=()=>mnJan(`<h2>Fechar horário</h2>${formFecha(MN.d)}<div class="mj-b"><button class="mn-b o" data-a="feOk">Fechar horário</button></div>`);
 X.pBloq=()=>pm(`<h2>Fechar horário</h2>${formFecha(Math.max(0,P.d))}${bt('feOk','Fechar horário','pr')}`);
 /* Fecha só os espaços livres; quem já está marcado continua e aparece para resolver */
-X.feOk=()=>{const q=val('fe-b'),d=+val('fe-d'),t0=+val('fe-t'),t1=+val('fe-u'),m=val('fe-m')||'Fechado',novos=[],gente=[];
+X.feOk=()=>{const q=val('fe-b'),d=+val('fe-d'),t0=+val('fe-t'),t1=+val('fe-u'),m=val('fe-m'),mot=val('fe-x'),novos=[],gente=[];
  if(t1<=t0){$('#fe-e').textContent='O fim precisa ser depois do começo.';return}
  for(const b of q=='todos'?BR.map(b=>b.id):[q]){const j=jornada(b,d);if(!j)continue;let a=Math.max(t0,j[0]),z=Math.min(t1,j[1]);if(d==0)a=Math.max(a,Math.ceil(AG/15)*15);if(z<=a)continue;const oc=doDia(d,b).filter(vivo).filter(x=>x.ini<z&&x.ini+x.dur>a).sort((x,y)=>x.ini-y.ini);let t=a;for(const x of oc){if(!x.tipo)gente.push(x);if(x.ini>t)novos.push([b,t,x.ini-t]);t=Math.max(t,x.ini+x.dur)}if(t<z)novos.push([b,t,z-t])}
  if(!novos.length){$('#fe-e').textContent=gente.length?`Esse horário já está todo marcado (${gente.length}). Mude os clientes antes.`:'Ninguém atende nesse horário. Já está fechado.';return}
- const l=novos.map(([b,ini,dur])=>add({tipo:'bloq',bar:b,d,ini,dur,txt:m,st:'ok'}));X.mnJF();pmF();const t=`Fechou ${diaT(d).toLowerCase()} das ${hh(t0)} às ${hh(t1)}${q=='todos'?'':' de '+br(q).c}`;fez(t,()=>l.forEach(x=>AGS.includes(x)&&tira(x)));
+ const l=novos.map(([b,ini,dur])=>poeBloq(b,d,ini,dur,m,mot));X.mnJF();pmF();const t=`Fechou ${diaT(d).toLowerCase()} das ${hh(t0)} às ${hh(t1)}${q=='todos'?'':' de '+br(q).c}`;fezBl(t,l,()=>l.forEach(x=>AGS.includes(x)&&tira(x)));
  eco(gente.length?`${t}. ${gente.length} já ${gente.length>1?'marcados continuam':'marcado continua'} na agenda`:`${t}. A assistente já sabe`,'lock')};
-X.libera=i=>{const a=ag(i);if(!a)return;tira(a);pmF();X.mnJF();const t=`Liberou ${diaT(a.d).toLowerCase()} das ${hh(a.ini)} às ${hh(a.ini+a.dur)} de ${br(a.bar).c}`;fez(t,()=>{if(cabe(a.bar,a.d,a.ini,a.dur))add(a);else setTimeout(()=>avisa('Já entrou gente nesse horário'),0)});vagou(a.d,a.bar);eco(`${t}. A assistente voltou a oferecer`,'check')};
+X.libera=i=>{const a=ag(i);if(!a)return;tira(a);pmF();X.mnJF();const t=`Liberou ${diaT(a.d).toLowerCase()} das ${hh(a.ini)} às ${hh(a.ini+a.dur)} de ${br(a.bar).c}`;fezBl(t,[a],()=>{if(cabe(a.bar,a.d,a.ini,a.dur))add(a);else setTimeout(()=>avisa('Já entrou gente nesse horário'),0)});vagou(a.d,a.bar);eco(`${t}. A assistente voltou a oferecer`,'check')};
 X.tiraBloq=X.libera;
 /* Se o telefone sai do modo monitor, a tela trava ao fechar a aba; no app real também trava por tempo parado */
 

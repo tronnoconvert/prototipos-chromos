@@ -32,3 +32,5 @@
 .h4-x button:last-child:nth-child(odd){grid-column:1/-1}
 .cz-fo{font-size:17px;line-height:1.45}.cz-fo p{margin-top:8px}.cz-fo ul{margin:10px 0 16px;padding-left:20px;list-style:disc}.cz-fo li{padding:3px 0;overflow-wrap:anywhere}.cz-fo .bt{font-size:17px}
 .cz-f .cz-cv{width:100%;margin:0 0 6px;text-align:left;border:1px solid var(--ln)}.cz-cv span>*{display:block}.cz-cv b{font-size:17px}.cz-cv small{font-size:15px}
+/* Tempo do serviço com a palavra ao lado, como o R$ do preço */
+.cz-t2{position:relative;min-width:0}.cz-t2 span{position:absolute;left:12px;top:0;height:48px;display:flex;align-items:center;color:var(--sub);font-size:15px;pointer-events:none}.cz .cz-t2 select{padding-left:52px;padding-right:26px}@media(max-width:360px){.cz .cz-t2 select{padding-left:46px;padding-right:22px}.cz-t2 span{left:9px}}
