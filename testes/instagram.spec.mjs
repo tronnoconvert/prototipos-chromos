@@ -17,4 +17,6 @@ test('perfil escrito na equipe e no cadastro vira link do Instagram; escrito err
   await page.evaluate(()=>{CZ.op.insta='casa.teste';X.modo('cliente');go('barb',BR[0].id)});
   const a=page.locator('#tela a.ig-f');await expect(a).toHaveAttribute('href','https://www.instagram.com/perfil.teste/');await expect(a).toHaveAttribute('rel','noopener noreferrer');
   await page.evaluate(()=>go('inicio'));await expect(page.locator('#tela a.ig-f')).toHaveAttribute('href','https://www.instagram.com/casa.teste/');
+  /* Cartão na cor de destaque da barbearia, e o texto com a cor que se lê em cima dela */
+  expect(await page.locator('#tela .ig-p .ig-f').evaluate(x=>{const d=document.createElement('i');d.style.cssText='background:var(--mk);color:var(--mkt)';x.append(d);const a=getComputedStyle(x),b=getComputedStyle(d),c=getComputedStyle(x.querySelector('small')),r=a.backgroundColor===b.backgroundColor&&a.color===b.color&&c.color===b.color;d.remove();return r})).toBe(true);
 });
