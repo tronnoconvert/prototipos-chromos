@@ -16,6 +16,8 @@ test('barbeiro: aba no menu, matéria do dia, leitura inteira e marca de lida',a
   await page.locator('#tela .ac-g button').nth(2).click();const a=await page.evaluate(()=>acAntes()[1].m);await expect(on.locator('h2')).toHaveText(a.t);await expect(page.locator('#tela .ac-g .on')).toHaveCount(1);
   await on.locator('button').click();await expect(page.locator('#tela .ac-m h2')).toHaveText(a.t);await page.evaluate(()=>volta());await expect(on.locator('h2')).toHaveText(a.t);
   await on.locator('button').click();const n=await page.evaluate(()=>acAntes()[2].m);await page.locator('#tela .ac-n').click();await expect(page.locator('#tela .ac-m h2')).toHaveText(n.t);await page.evaluate(()=>volta());await expect(on.locator('h2')).toHaveText(n.t);
+  /* Abriu a leitura com a tela ainda rolando: o aviso atrasado não pode trocar o dia guardado */
+  expect(await page.evaluate(async()=>{const r=$('.ac-r'),k=acK;go('dfin');r.dispatchEvent(new Event('scroll'));await new Promise(f=>setTimeout(f,50));return[k>0,acK==k]})).toEqual([true,true]);
 });
 test('dono entra pela faixa; cliente não tem aba, faixa nem leitura',async({page})=>{
   await abre(page);await page.evaluate(()=>{X.modo('dono');X.aba('comu')});

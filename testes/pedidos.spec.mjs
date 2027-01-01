@@ -95,13 +95,37 @@ test('gasto que se repete: cria as próximas vezes, mostra só a próxima, paga,
   await cx.locator(`#${p}-n`).fill('Café');await cx.locator(`#${p}-v`).fill('50');await cx.locator(`#${p}-d`).selectOption('3');await cx.locator(`#${p}-r`).selectOption('s');await expect(cx.locator(`#${p}-rt`)).toHaveText(/^Tod[ao] .*, a partir de .*\.$/);
   await cx.locator(`#${p}-k`).selectOption('4');await expect(cx.locator(`#${p}-rt`)).toContainText('200');await cx.locator(`#${p}-f`).check();await cx.locator(`#${p}-fi`).fill('João <b>');
   await cx.locator(c?'[data-a=gastoOk]':'[data-a=ctOk]').click();expect(await serie()).toEqual([[3,false],[10,false],[17,false],[24,false]]);
-  const li=page.locator(c?'#tela .la':'#painel .es').filter({hasText:'Café'});await expect(li).toHaveCount(1);await expect(li).toContainText('1 de 4');await expect(li).toContainText('fiado com João <b>');
-  await li.locator('[data-a^="pagar:"]').click();await expect(li).toContainText('2 de 4');expect((await serie())[0][1]).toBe(true);
+  const li=page.locator(c?'#tela .ap-i':'#painel .es').filter({hasText:'Café'});await expect(li).toHaveCount(1);await expect(li).toContainText('1 de 4');await expect(li).toContainText('fiado com João <b>');
+  await li.locator(c?'[data-a^="apPg:"]':'[data-a^="pagar:"]').click();await expect(li).toContainText('2 de 4');expect((await serie())[0][1]).toBe(true);
   await li.locator('.ct-a').click();await expect(cx.locator('[data-a^=repPara]')).toBeVisible();await page.evaluate(()=>{const f=fez;fez=(t,u,...r)=>{window.un=u;f(t,u,...r)};X.repPara(CT.find(x=>x.n=='Café'&&!x.pago).id)});expect(await serie()).toEqual([[3,true],[10,false]]);await page.evaluate(()=>un());expect((await serie()).length).toBe(4);
   await page.evaluate(()=>{while(CT.some(x=>x.n=='Café'))CT.splice(CT.findIndex(x=>x.n=='Café'),1)});expect(await page.evaluate(()=>CT.length)).toBe(n0);
   /* Todo mês, sem fim: paga a última aberta e nasce a seguinte */
   expect(await page.evaluate(()=>{const c={id:'zz',n:'Café',v:9,d:5,cat:'Outros',pago:false,dp:null};ctNova(c,{rp:'a',vt:0,fi:''});const a=CT.filter(x=>x.sr=='zz').length;X.pagar('zz');return[a,CT.filter(x=>x.sr=='zz'&&!x.pago).length]})).toEqual([1,1]);
   /* Dia 31 cai no último dia do mês curto e volta para 31 */
   expect(await page.evaluate(()=>{let d=0;while(dt(d).getDate()!=31||dt(d).getMonth()!=0)d++;return[1,2,3].map(k=>{const x=dt(repDia(d,'m',k));return[x.getMonth(),x.getDate()>=28]}).concat([[dt(repDia(d,'m',2)).getDate()]])})).toEqual([[1,true],[2,true],[3,true],[31]]);
+  expect(erros).toEqual([]);
+});
+test('A pagar: três jeitos de ver, o aparelho lembra o último, e deslizar até o fim é que paga',async({page},info)=>{
+  test.skip(!cel(info),'tela do celular');const erros=[];page.on('pageerror',e=>erros.push(e.message));
+  const vai=()=>page.evaluate(()=>go('dfin')),j=n=>page.locator('.ap-j').getByRole('button',{name:n,exact:true});
+  const volta_=async()=>{await page.reload();await page.waitForFunction(()=>document.querySelector('#tela .scr'));await page.evaluate(()=>X.modo('dono'));await vai()};
+  await abre(page,'dono');await page.evaluate(()=>{ctNova({id:'caf',n:'Café <b>',v:65,d:2,cat:'Espaço',pago:false,dp:null},{rp:'s',vt:4,fi:'Mercado'});CT.push({id:'vel',n:'Lâminas',v:180,d:-2,cat:'Estoque',pago:false,dp:null})});await vai();
+  /* De fábrica: linha do tempo, com o vencido em cima */
+  await expect(j('Linha do tempo')).toHaveAttribute('aria-pressed','true');await expect(page.locator('.ap h3').first()).toContainText('Venceu');await expect(page.locator('.ap-i[data-i=caf]')).toContainText('Café <b>');await expect(page.locator('.ap-i[data-i=caf]')).toContainText('1 de 4');
+  await page.locator('.ap-i[data-i=vel] .ap-b').click();await expect(page.locator('.ap-i[data-i=vel]')).toHaveCount(0);expect(await page.evaluate(()=>CT.find(c=>c.id=='vel').pago)).toBe(true);
+  /* Calendário: cada vez no seu dia */
+  await j('Calendário').click();await page.locator('[data-a="apDe:9"]').click();await expect(page.locator('.ap-d')).toContainText('2 de 4');await page.locator('[data-a="apDe:2"]').click();await expect(page.locator('.ap-d')).toContainText('1 de 4');
+  /* Deslizar: em ordem de dia, com o dia na frente; toque e meio caminho não pagam */
+  await j('Deslizar').click();const z=page.locator('.ap-z[data-i=caf]'),pago=()=>page.evaluate(()=>CT.find(c=>c.id=='caf').pago);
+  expect(await page.evaluate(()=>{const d=$$('.ap-z').map(e=>CT.find(c=>c.id==e.dataset.i));return d.every((c,i)=>!i||c.d>=d[i-1].d)&&$$('.ap-z time b').every((b,i)=>+b.textContent==dt(d[i].d).getDate())})).toBe(true);
+  await z.scrollIntoViewIfNeeded();await z.locator('.ap-k').click();await page.waitForTimeout(600);expect(await pago()).toBe(false);
+  const leva=async f=>{const b=await z.locator('.ap-k').boundingBox(),w=(await z.boundingBox()).width;await page.mouse.move(b.x+20,b.y+20);await page.mouse.down();await page.mouse.move(b.x+20+w*f,b.y+22,{steps:8});await page.mouse.up()};
+  await leva(.4);await page.waitForTimeout(700);expect(await pago()).toBe(false);await leva(.95);await expect.poll(pago).toBe(true);
+  await expect(page.locator('.ap-z').filter({hasText:'2 de 4'})).toHaveCount(1);
+  /* Fecha, abre de novo: volta no último usado. Valor estranho guardado não quebra */
+  await volta_();await expect(j('Deslizar')).toHaveAttribute('aria-pressed','true');
+  await page.evaluate(()=>localStorage.setItem(APK,'constructor'));await volta_();await expect(j('Linha do tempo')).toHaveAttribute('aria-pressed','true');
+  /* Nada a pagar */
+  for(const k of['linha','cal','des']){await page.evaluate(k=>{CT.forEach(c=>{c.pago=true;c.dp=0});X.apVe(k)},k);await expect(page.locator('.ap-0')).toHaveText('Tudo pago. Nada vencendo.')}
   expect(erros).toEqual([]);
 });

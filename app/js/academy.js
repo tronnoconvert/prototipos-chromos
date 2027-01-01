@@ -16,7 +16,7 @@ X.acVai=k=>{const r=$('.ac-r');r?.scrollTo({top:k*r.clientHeight,behavior:REDUZ?
 const acLiga=()=>{const r=$('#tela .ac-r'),m=$('#tela .ac-m'),t=$('#tela');
  if(r&&!r.pronto){r.pronto=1;const s=$$('section',r),g=$$('#tela .ac-g button'),on=k=>{acK=k;s.forEach((x,i)=>x.classList.toggle('on',i==k));g.forEach((x,i)=>{const o=i==Math.min(k,g.length-1);x.classList.toggle('on',o);if(o)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current')})};
   acK=Math.min(acK,s.length-1);r.scrollTop=acK*r.clientHeight;on(acK);
-  r.addEventListener('scroll',()=>{const h=r.clientHeight||1,k=Math.min(s.length-1,Math.max(0,Math.round(r.scrollTop/h)));if(k!=acK)on(k);if(!REDUZ)s.forEach((x,i)=>{const p=r.scrollTop/h-i;if(Math.abs(p)<1.1)$('img',x).style.translate=`0 ${p*18}%`})},{passive:true})}
+  r.addEventListener('scroll',()=>{/* Aviso atrasado de uma tela que já saiu: mudaria o dia guardado */if(!r.isConnected)return;const h=r.clientHeight||1,k=Math.min(s.length-1,Math.max(0,Math.round(r.scrollTop/h)));if(k!=acK)on(k);if(!REDUZ)s.forEach((x,i)=>{const p=r.scrollTop/h-i;if(Math.abs(p)<1.1)$('img',x).style.translate=`0 ${p*18}%`})},{passive:true})}
  if(m&&!m.pronto){m.pronto=1;const b=$('.ac-p b',m),f=$('.ac-i img',m),q=()=>{if(!m.isConnected)return t.removeEventListener('scroll',q);const y=t.scrollTop;b.style.transform=`scaleX(${Math.min(1,y/Math.max(1,t.scrollHeight-t.clientHeight))})`;if(!REDUZ)f.style.transform=`translateY(${Math.min(150,y*.35)}px)`};t.addEventListener('scroll',q,{passive:true})}};
 {const h=desenha;desenha=x=>{h(x);acLiga()}}
 T.mat=i=>{const m=MATS.find(m=>m.id==i);if(!m||!daEquipe())return T.inicio();const l=acFila(),n=l[(l.findIndex(x=>x.m.id==m.id)+1)%l.length].m;
