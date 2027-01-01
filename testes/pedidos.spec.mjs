@@ -1,0 +1,67 @@
+/* Pedidos de 31/12/2026: vender pelo barbeiro, tempo de cada serviço e motivo livre ao fechar a agenda */
+import {expect,test} from '@playwright/test';
+import {paginas} from './servidor.mjs';
+
+const MOT='Consulta <img src=x onerror="window.furou=1"> & exame\nvolto às 15h',cel=i=>i.project.name!=='1440';
+const abre=async(page,modo)=>{await page.goto(paginas()[0]);await expect(page.locator('#tela .scr')).toBeVisible();await page.evaluate(m=>{X.modo('dono');for(let k=0;k<6;k++){CZ.p=k;X.czEx()}CZ.ok=1;X.modo(m)},modo)};
+/* Um dia com o começo da manhã livre para o barbeiro */
+const livre=page=>page.evaluate(()=>{let d=1;while(!jornada(EUB,d)||!vagos(EUB,d).some(v=>v[1]-v[0]>=60))d++;X.bdia(d);A.dd=d;return[d,...vagos(EUB,d).find(v=>v[1]-v[0]>=60)]});
+const cabe=async(page,s)=>{const r=await page.locator(s).evaluateAll(l=>l.filter(e=>e.offsetWidth).map(e=>{const b=e.getBoundingClientRect(),p=e.closest('#fone,#painel').getBoundingClientRect();return[b.left>=p.left-1&&b.right<=p.right+1&&e.scrollWidth<=e.clientWidth+1,b.height]}));expect(r.length).toBeGreaterThan(0);for(const[ok,h]of r){expect(ok,s+' cortado').toBe(true);expect(h).toBeGreaterThanOrEqual(44)}};
+
+test('barbeiro vende produto pela agenda: baixa o estoque, no nome dele, e volta para a agenda',async({page},info)=>{
+  test.skip(!cel(info));await abre(page,'barbeiro');const b=page.locator('#tela [data-a=venda]:visible');
+  for(const j of['cartoes','lista','linha','blocos','semana','cores','trilha']){await page.evaluate(j=>X.agPoe(j),j);await expect(b,j).toHaveCount(1);await cabe(page,'#tela [data-a=venda]')}
+  await page.evaluate(()=>{X.agPoe('cartoes');X.bdia(1)});await expect(b,'outro dia não vende').toHaveCount(0);await page.evaluate(()=>X.bdia(0));
+  expect(await page.locator('#barra [data-a^="aba:"]').count()).toBe(3);
+  if(!await page.evaluate(()=>PR.some(p=>p.on&&p.est>0))){await b.click();await expect(page.locator('#tela')).toContainText('Peça ao dono para cadastrar os produtos.');return}
+  const p=await page.evaluate(()=>{const p=PR.find(p=>p.on&&p.est>1);return{id:p.id,est:p.est,n:VENDAS.length}});await b.click();await page.locator(`#tela .vd-f[data-a="vdMais:${p.id}"]`).click();await page.locator('#tela [data-a=vdRecebe]').click();await page.locator('#folha [data-a="vdPaga:pix"]').click();
+  await expect(b).toBeVisible();expect(await page.evaluate(i=>[pr(i).est,VENDAS.length,VENDAS.at(-1).bar===EUB,VENDAS.at(-1).itens[0][2]===pr(i).preco,S.hist[0].t.startsWith('Vendeu 1')],p.id)).toEqual([p.est-1,p.n+1,true,true,true]);
+  await page.evaluate(()=>X.aba('bcom'));await expect(b).toHaveCount(1);
+});
+test('barbeiro de folga ainda consegue vender',async({page},info)=>{
+  test.skip(!cel(info));await abre(page,'barbeiro');await page.evaluate(()=>{br(EUB).folga=wd(0);br(EUB).dias=null;desenha()});
+  if(await page.evaluate(()=>!!jornada(EUB,0)))await page.evaluate(()=>{br(EUB).dias=[(wd(0)+1)%7];desenha()});await expect(page.locator('#tela [data-a=venda]:visible')).toHaveCount(1);
+});
+test('cliente vê o tempo de cada serviço, o tempo total e a hora em que termina',async({page},info)=>{
+  test.skip(!cel(info));await abre(page,'cliente');await page.evaluate(()=>{A.B=null;X.agendar?X.agendar():go('agendar')});if(!await page.locator('#tela .lsi').count())await page.evaluate(()=>{iniciaB();A.B.passo=1;go('agendar')});
+  const l=page.locator('#tela .lsi');await expect(l.first()).toBeVisible();const n=await l.count();for(let i=0;i<n;i++)await expect(l.nth(i).locator('.lev')).toHaveText(/^\s*\d+(h\d*| min)/);
+  const D=await page.evaluate(()=>{A.B.svs=[];desenha();const s=SV.filter(s=>s.on&&(!A.B.quem||A.B.quem=='any'||s.bars.includes(A.B.quem)));return s.slice(0,2).map(x=>x.id)});const ok=page.locator('#tela .mk-ok');
+  await page.evaluate(i=>X.bSoma(i),D[0]);await expect(ok.locator('.lev')).toHaveText('Leva '+await page.evaluate(()=>durT(duracao(A.B.svs))));await page.evaluate(i=>X.bSoma(i),D[1]);
+  const t=await page.evaluate(()=>[durT(duracao(A.B.svs)),A.B.svs.length]);await expect(ok.locator('.lev')).toHaveText((t[1]>1?'Tempo total ':'Leva ')+t[0]);await cabe(page,'#tela .mk-ok .bt');expect(await ok.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+});
+test('encaixe mostra quanto leva e até que horas vai, e muda com o serviço e a hora',async({page},info)=>{
+  await abre(page,cel(info)?'dono':'painel');const p=cel(info)?'en':'nv',h=cel(info)?'#en-h':'#nv-t',v=page.locator(`#${p}-v`);
+  await page.evaluate(()=>{const s=SV.filter(x=>x.on);s[0].dur=20;s[1].dur=240});await page.evaluate(c=>{c?X.encaixe('1'):X.novo()},cel(info));const ids=await page.evaluate(()=>SV.filter(x=>x.on).map(x=>x.id));
+  await page.locator(`#${p}-s`).selectOption(ids[1]);await page.locator(h).selectOption('600');await expect(v).toHaveText(/Leva 4h\s*Vai das 10:00 às 14:00/);await page.locator(`#${p}-s`).selectOption(ids[0]);await page.locator(h).selectOption('615');await expect(v).toHaveText(/Leva 20 min\s*Vai das 10:15 às 10:35/);
+  /* A hora que cai fora do quarto de hora continua escolhida */
+  if(cel(info)){await page.evaluate(()=>{fechaFolha();X.encaixe('1','620')});await expect(page.locator('#en-h')).toHaveValue('620');await expect(v).toContainText('10:20 às 10:40')}
+});
+test('o dono escolhe quanto tempo leva, de 5 minutos a 6 horas',async({page},info)=>{
+  await abre(page,cel(info)?'dono':'painel');await page.evaluate(c=>c?X.siEd('s',SV[0].id):X.pServ(SV[0].id),cel(info));const s=page.getByLabel('Quanto tempo leva').locator('visible=true');const o=await s.locator('option').evaluateAll(l=>l.map(e=>+e.value));
+  for(const t of[5,10,20,25,40,50,60,75,90,180,240,360])expect(o).toContain(t);expect(o).toEqual([...o].sort((a,b)=>a-b));await s.selectOption('50');await page.evaluate(c=>c?0:X.psOk(SV[0].id),cel(info));if(cel(info))await page.locator('#folha form button.pri').last().click();await expect.poll(()=>page.evaluate(()=>SV[0].dur)).toBe(50);
+});
+test('fechar horário: texto livre, sem obrigação, com contador; quem fechou e o dono veem depois, inteiro ao tocar',async({page},info)=>{
+  test.skip(!cel(info));await abre(page,'barbeiro');const[d,a,z]=await livre(page),fo=page.locator('#folha'),t=page.locator('#bl-m'),B=()=>page.evaluate(d=>doDia(d,EUB).filter(a=>a.tipo).map(({ini,dur,txt,mot,fechou})=>({ini,dur,txt,mot,n:fechou?.n})),d);
+  /* Fechar tudo até: abre já com o espaço inteiro, e dá para fechar sem escrever nada */
+  await page.locator(`#tela [data-a="vago:${d}:${a}:${z}"]`).first().click();await fo.locator('[data-a^=fechaVago]').click();await expect(t).toBeVisible();await expect(fo.locator('[data-a=blOk]')).toBeEnabled();await expect(fo.locator('.esb .on')).toHaveCount(0);await expect(fo).toContainText('O cliente nunca vê');
+  await fo.locator('[data-a=blOk]').click();await expect(fo).toBeHidden();const n0=await B();expect(n0.find(x=>x.ini===a)).toMatchObject({ini:a,dur:z-a,txt:'Fechado'});expect(n0.find(x=>x.ini===a).mot).toBeUndefined();await page.evaluate(([d,a])=>tira(doDia(d,EUB).find(x=>x.tipo&&x.ini===a)),[d,a]);
+  /* Texto livre junto com o motivo pronto, e o texto não some quando a folha se redesenha */
+  await page.evaluate(([d,a])=>X.cHora(''+d,''+a),[d,a]);await t.fill(MOT);await expect(page.locator('#bl-m-n')).toHaveText(MOT.length+' de 300');await fo.locator('[data-a="blP:t:Curso"]').click();await expect(t).toHaveValue(MOT);await expect(fo.locator('.esb .on')).toHaveText('Curso');
+  await t.fill('x'.repeat(300));await t.press('End');await t.pressSequentially('yz');expect((await t.inputValue()).length).toBe(300);await expect(page.locator('#bl-m-n')).toHaveText('300 de 300');await t.fill(MOT);await fo.locator('[data-a=blOk]').click();
+  expect((await B()).find(x=>x.ini===a)).toMatchObject({txt:'Curso',mot:MOT});expect((await B()).find(x=>x.ini===a).n).toBeTruthy();await expect(page.locator('#aviso')).not.toContainText('Consulta');
+  for(const j of['cartoes','lista','linha','blocos']){await page.evaluate(j=>X.agPoe(j),j);const m=page.locator('#tela .mot-l:visible').first();await expect(m,j).toContainText('Consulta');expect(await m.evaluate(e=>getComputedStyle(e).textOverflow)).toBe('ellipsis')}
+  await page.evaluate(()=>X.agPoe('cartoes'));await page.locator('#tela [data-a^=agBloq]:has(.mot-l)').click();await expect(fo.locator('.mot-i')).toHaveText(MOT);await expect(fo).toContainText('Fechado por ');expect(await page.evaluate(()=>window.furou)).toBeUndefined();
+  /* O dono, na agenda dele, vê o mesmo; ao liberar, o histórico guarda */
+  await page.evaluate(()=>{fechaFolha();X.modo('dono')});await page.evaluate(d=>{A.dd=d;X.aba('dagenda')},d);await page.locator('#tela .la.bl [data-a^=agBloq]:has(.mot-l)').first().click();await expect(fo.locator('.mot-i')).toHaveText(MOT);await fo.locator('[data-a^=agLib]').click();
+  expect(await page.evaluate(()=>S.hist[0].t)).toMatch(/^Liberou .*Motivo: Consulta/s);
+});
+test('painel: fechar com texto livre, inteiro ao abrir, e o monitor da barbearia não mostra o motivo',async({page},info)=>{
+  test.skip(cel(info));await abre(page,'painel');const d=await page.evaluate(()=>{let d=1;while(!jornada(BR[0].id,d))d++;P.d=d;X.p('agenda');X.pBloq();return d}),m=page.locator('#p-mod');
+  await m.locator('#fe-d').selectOption(''+d);await m.locator('#fe-m').selectOption('Descanso');await m.locator('#fe-x').fill(MOT);await expect(m.locator('#fe-x-n')).toHaveText(MOT.length+' de 300');await m.locator('#fe-t').selectOption('540');await m.locator('#fe-u').selectOption({index:40});await m.locator('[data-a=feOk]').click();await expect(m).toBeHidden();
+  const i=await page.evaluate(d=>doDia(d).find(a=>a.mot)?.id,d);expect(i).toBeTruthy();await page.evaluate(d=>X.agDia(d),d);await expect(page.locator(`[data-ev="${i}"]`)).toContainText('Consulta');await page.evaluate(i=>X.ev(i),i);await expect(m.locator('.mot-i')).toHaveText(MOT);await expect(m).toContainText('Fechado por ');
+  await page.evaluate(d=>{pmF();X.modo('monitor');MN.aberto=true;X.mnDia(d)},d);await expect(page.locator('#monitor .mn-fe li').first()).toBeVisible();await expect(page.locator('#monitor')).not.toContainText('Descanso');await expect(page.locator('#monitor')).not.toContainText('Consulta');expect(await page.evaluate(()=>window.furou)).toBeUndefined();
+});
+test('cliente não vê motivo nenhum, em nenhuma tela da marcação',async({page},info)=>{
+  test.skip(!cel(info));await abre(page,'barbeiro');const[d]=await livre(page);await page.evaluate(d=>{for(const b of BR)for(const[a,z]of vagos(b.id,d))poeBloq(b.id,d,a,z-a,'Curso','SEGREDO-XK42');X.modo('cliente');iniciaB();A.B.svs=[SV.find(s=>s.on).id];A.B.d=d;A.B.passo=3;go('agendar')},d);
+  await expect(page.locator('#tela .scr').last()).toBeVisible();const h=await page.locator('#fone').innerHTML();expect(h).not.toContain('SEGREDO-XK42');expect(await page.locator('#tela').innerText()).not.toMatch(/Curso|motivo/i);
+});

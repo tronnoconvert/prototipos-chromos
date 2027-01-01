@@ -1,5 +1,5 @@
 /* Ajustes para todo tamanho de tela e para abrir como aplicativo. Entra depois de zoom.css. */
-/* 1. Monitor do salão com o celular deitado: logo inteira à esquerda, teclado à direita */
+/* 1. Monitor da barbearia com o celular deitado: logo inteira à esquerda, teclado à direita */
 .mn-pin{align-content:safe center}
 @media(max-height:540px) and (min-width:560px){.mn-pin{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto auto auto 1fr;column-gap:32px;padding:10px 6vw;align-content:stretch;align-items:center}.mn-pin>*{grid-column:1}.mn-pin .mn-lg{grid-row:1;align-self:end;width:auto;max-width:170px;max-height:110px;object-fit:contain;margin:0}.mn-pin .logao svg{width:60px;height:60px}.mn-pin h1{grid-row:2}.mn-pin .pts{grid-row:3}.mn-pin .erro{grid-row:4;margin:0}.mn-pin .tec{grid-column:2;grid-row:1/-1;align-self:center}}
 /* 2. Painel em celular pequeno: cada valor na sua linha */
