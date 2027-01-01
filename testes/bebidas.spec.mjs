@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import {paginas} from './servidor.mjs';
 
 const abre=async(page,modo)=>{await page.goto(paginas()[0]);await page.waitForFunction(()=>typeof X!=='undefined'&&document.querySelector('#tela .scr'));await page.evaluate(m=>X.modo(m),modo);await page.waitForTimeout(500)};
-const BEB=/Água|Refrigerante|Energético/;
+const BEB=/Água|Refrigerante|Energético|Amendoim/;
 test('cliente não vê bebida em nenhuma tela e não consegue reservar',async({page})=>{
   await abre(page,'cliente');const t=page.locator('#tela');
   for(const a of['inicio','prod']){await page.evaluate(a=>a==='prod'?go('prod'):0,a);await page.waitForTimeout(400);await expect(t).not.toContainText(BEB)}
@@ -12,7 +12,7 @@ test('cliente não vê bebida em nenhuma tela e não consegue reservar',async({p
 });
 for(const modo of['barbeiro','dono'])test(`${modo} vende água e pomada na mesma conta`,async({page})=>{
   await abre(page,modo);await page.evaluate(()=>X.venda());const t=page.locator('#tela .scr:not(.saindo)');
-  await expect(t.locator('.vd-h')).toHaveText(['Bebidas','Produtos']);const e=await page.evaluate(()=>[pr('agua').est,pr('pom').est,VENDAS.length]);
+  await expect(t.locator('.vd-h')).toHaveText(['Bebidas e petiscos','Produtos']);const e=await page.evaluate(()=>[pr('agua').est,pr('pom').est,VENDAS.length]);
   await t.locator('[data-a="vdMais:agua"]').click();await page.waitForTimeout(400);await t.locator('[data-a="vdMais:agua"]').click();await t.locator('[data-a="vdMais:pom"]').click();
   await expect(t.locator('.vd-b')).toContainText('3 itens');await expect(t.locator('.vd-b')).toContainText('63');
   await page.evaluate(()=>{X.vdRecebe();X.vdPaga('pix')});
@@ -47,4 +47,8 @@ test('produto novo já nasce com foto, e sem foto fica o desenho',async({page},i
   await page.evaluate(()=>X.cProd());await expect(page.locator('#folha #fp-v img')).toHaveCount(0);await page.locator('#np-n').fill('Gel');await page.locator('#np-p').fill('15');await page.locator('#np-c').fill('8');await page.evaluate(()=>X.prOk());expect(await tem('Gel')).toBe(false);
   if(info.project.name!=='1440')return;
   await page.evaluate(()=>{X.modo('painel');X.p('prods');X.pProd('pom')});await page.locator('#p-mod [data-foto="fp:1"]').first().setInputFiles(png);await expect(page.locator('#p-mod #fp-v img')).toHaveCount(1);await page.locator('#p-mod [data-a^=ppOk]').click();expect(await tem('Pomada matte')).toBe(true);
+});
+/* Pedido de 01/01/2027: "não é só uma bebida, né? A pessoa pode querer vender um petisco, qualquer coisa lá" */
+test('petisco nasce com desenho de pacote, não de latinha',async({page})=>{
+  await abre(page,'dono');expect(await page.evaluate(()=>['batata','cafe','coca cola','agua com gas'].map(n=>desB(n).tp))).toEqual(['pacote','pacote','latinha','agua']);
 });

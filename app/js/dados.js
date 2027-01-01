@@ -212,8 +212,8 @@ if(!REAL)(function(){
  CLI.filter(c=>c.plano).forEach(c=>{for(let d=-120+c.pdia;d<=0;d+=30)if(d>=c.desde)PLPG.push({id:'g'+_id++,d,cli:c.id,plano:c.plano,val:pl(c.plano).preco,st:d>-9&&rnd()<.28?'atrasado':'pago'})});
  const s0=_s;gui=1;_s=9907;enche();_s=s0;
  /* Entram depois do sorteio dos exemplos, para não mudar o resto */
- PR.push(...[['agua','Água',4,1.5,26,12,'#5aa9d6','agua'],['refri','Refrigerante lata',7,3.2,18,10,'#b3262b','latinha'],['energ','Energético',14,7.5,5,6,'#2f6b46','latinha']].map(([id,n,preco,custo,est,min,cor,tp])=>({id,n,preco,custo,est,min,cor,tp,txt:'',on:true,balcao:true})));
- for(let d=-28;d<0;d++){const i=['agua','refri','energ','agua','refri'][-d%5];VENDAS.push({id:'v'+_id++,d,min:640+(-d*37)%360,cli:null,itens:[[i,d%3?1:2,pr(i).preco]],pag:d%2?'pix':'dinheiro',bar:null})}
+ PR.push(...[['agua','Água',4,1.5,26,12,'#5aa9d6','agua'],['refri','Refrigerante lata',7,3.2,18,10,'#b3262b','latinha'],['energ','Energético',14,7.5,5,6,'#2f6b46','latinha'],['amen','Amendoim',6,2.5,12,5,'#c77a1e','pacote']].map(([id,n,preco,custo,est,min,cor,tp])=>({id,n,preco,custo,est,min,cor,tp,txt:'',on:true,balcao:true})));
+ for(let d=-28;d<0;d++){const i=['agua','refri','energ','agua','amen'][-d%5];VENDAS.push({id:'v'+_id++,d,min:640+(-d*37)%360,cli:null,itens:[[i,d%3?1:2,pr(i).preco]],pag:d%2?'pix':'dinheiro',bar:null})}
 })();
 
 /* Contas da casa: repetem a cada 30 dias */
